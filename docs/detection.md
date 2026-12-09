@@ -6,23 +6,23 @@ Use this guide to select and configure a detection method. Common constructor/ca
 
 | Method | Signal / score level | Main prerequisite | CLI entry |
 |---|---|---|---|
-| [MTP](#mtp) | Generation confidence / response | Token logprobs | `detect`, `benchmark` |
-| [LNTP](#lntp) | Generation confidence / response | Token logprobs | `detect`, `benchmark` |
-| [Token entropy](#token-entropy) | Generation confidence / token | Next-token distributions | `detect`, `benchmark` |
-| [EigenScore](#eigenscore) | Generation confidence / response | Hidden states from independent generations | `detect`, `benchmark` |
-| [Effective rank](#effective-rank) | Generation confidence / response | Hidden-state matrix | `detect`, `benchmark` |
-| [Exact match](#exact-match-consistency) | Self-consistency / response | Independent sampled answers | `benchmark` |
-| [Cosine consistency](#cosine-consistency) | Self-consistency / response | Samples and embedding model | `benchmark` |
-| [Semantic entropy](#semantic-entropy) | Self-consistency / response | Samples and NLI model | `benchmark` |
-| [SelfCheck n-gram](#selfcheck-n-gram) | Self-consistency / sentence | Sampled passages | `benchmark` |
-| [SelfCheck BERTScore](#selfcheck-bertscore) | Self-consistency / sentence | Samples and BERTScore model | `benchmark` |
-| [SelfCheck NLI](#selfcheck-nli) | Self-consistency / sentence | Samples and NLI model | `benchmark` |
-| [FActScore-style verification](#factscore-style-verification) | Evidence support / claim | Corpus/retriever and verifier | `detect`, `benchmark` |
-| [P(True)](#ptrue) | Self-reported confidence / response | Model capable of logprobs or true/false answers | `detect`, `benchmark` |
-| [CoVe detector](#cove-detector) | Self-reported confidence / response | Verification-generation backend | `detect`, `benchmark` |
-| [LLM judge and panel](#llm-judge-and-panel) | Judge assessment / response | Independent judge backend(s) | `detect`, `benchmark` |
+| [MTP](#mtp) | Generation confidence / response | Token logprobs | `detect`, `detect benchmark` |
+| [LNTP](#lntp) | Generation confidence / response | Token logprobs | `detect`, `detect benchmark` |
+| [Token entropy](#token-entropy) | Generation confidence / token | Next-token distributions | `detect`, `detect benchmark` |
+| [EigenScore](#eigenscore) | Generation confidence / response | Hidden states from independent generations | `detect`, `detect benchmark` |
+| [Effective rank](#effective-rank) | Generation confidence / response | Hidden-state matrix | `detect`, `detect benchmark` |
+| [Exact match](#exact-match-consistency) | Self-consistency / response | Independent sampled answers | `detect benchmark` |
+| [Cosine consistency](#cosine-consistency) | Self-consistency / response | Samples and embedding model | `detect benchmark` |
+| [Semantic entropy](#semantic-entropy) | Self-consistency / response | Samples and NLI model | `detect benchmark` |
+| [SelfCheck n-gram](#selfcheck-n-gram) | Self-consistency / sentence | Sampled passages | `detect benchmark` |
+| [SelfCheck BERTScore](#selfcheck-bertscore) | Self-consistency / sentence | Samples and BERTScore model | `detect benchmark` |
+| [SelfCheck NLI](#selfcheck-nli) | Self-consistency / sentence | Samples and NLI model | `detect benchmark` |
+| [FActScore-style verification](#factscore-style-verification) | Evidence support / claim | Corpus/retriever and verifier | `detect`, `detect benchmark` |
+| [P(True)](#ptrue) | Self-reported confidence / response | Model capable of logprobs or true/false answers | `detect`, `detect benchmark` |
+| [CoVe detector](#cove-detector) | Self-reported confidence / response | Verification-generation backend | `detect`, `detect benchmark` |
+| [LLM judge and panel](#llm-judge-and-panel) | Judge assessment / response | Independent judge backend(s) | `detect`, `detect benchmark` |
 
-Both `detect` and `benchmark` use the same explicit `--method` registry. The method determines required inputs and auxiliary models; local model IDs default to HF. API models use `--backend openai` or `--backend openai-compatible --api-base URL`. `--nli-model`, `--embedding-model`, `--judge-model`, and `--evidence` supply method resources. Repeat `--judge-model` for `llm_panel`. Serializable scorer settings can be passed as `--method-options '{"normalize":false}'`; Python objects such as `TokenFilter` remain Python-only.
+Both `hallullm detect` and `hallullm detect benchmark` use the same explicit `--method` registry. The method determines required inputs and auxiliary models; local model IDs default to HF. API models use `--backend openai` or `--backend openai-compatible --api-base URL`. `--nli-model`, `--embedding-model`, `--judge-model`, and `--evidence` supply method resources. Repeat `--judge-model` for `llm_panel`. Serializable scorer settings can be passed as `--method-options '{"normalize":false}'`; Python objects such as `TokenFilter` remain Python-only.
 
 For example, `Detector(method="response_semantic_entropy", model="Qwen/Qwen2.5-1.5B-Instruct")` loads the generation and NLI models when required. `Detector(method="exact_match_consistency").detect(response=answer, samples=samples)` needs no generation model. Missing capabilities raise an error; no fallback changes the selected method.
 
@@ -33,7 +33,7 @@ The following setups use real models. Run only the setup required by your chosen
 **Local token scores and hidden states:**
 
 ```python
-from hallucination.detection.backends.hf_whitebox import HuggingFaceWhiteBoxBackend
+from hallullm.detection.backends.hf_whitebox import HuggingFaceWhiteBoxBackend
 
 local_backend = HuggingFaceWhiteBoxBackend.from_pretrained(
     "Qwen/Qwen2.5-1.5B-Instruct", device="cuda:0",
@@ -51,8 +51,8 @@ For an existing answer, use `local_backend.score_response(question, response)` t
 **Independent sampled answers over an API:**
 
 ```python
-from hallucination.detection import DetectionExample
-from hallucination.detection.backends.api import OpenAIChatBackend
+from hallullm.detection import DetectionExample
+from hallullm.detection.backends.api import OpenAIChatBackend
 
 llm = OpenAIChatBackend("gpt-4o-mini")
 question = "What do blue whales eat?"
@@ -68,8 +68,8 @@ Each sample should answer the same question independently. A local generation se
 **Saving scorer/pipeline results:** the examples reuse this small helper, defined here for the guide. It wraps the lower-level `DetectionResult` in the public report object.
 
 ```python
-from hallucination.detection import DetectionReport
-from hallucination.detection.pipelines.ensemble import DetectionPipeline
+from hallullm.detection import DetectionReport
+from hallullm.detection.pipelines.ensemble import DetectionPipeline
 
 
 def save_detection(result, example, path):
@@ -97,14 +97,14 @@ For the benchmark commands below, prepare `answers.jsonl` containing `id`, `prom
 | `TokenFilter.skip_first`, `skip_last` | `int`, `0` | Exclude leading/trailing token counts; must be non-negative. Removing every token raises an error. |
 
 ```bash
-hallucination-detection detect --method mtp \
+hallullm detect --method mtp \
   --model Qwen/Qwen2.5-1.5B-Instruct --device cuda:0 \
-  --prompt "What do blue whales eat?" --format json --out mtp.json
+  --prompt "What do blue whales eat?" --out mtp.json
 ```
 
 ```python
-from hallucination.detection.whitebox.token_probability import MTPScorer
-from hallucination.detection.whitebox.tokens import TokenFilter
+from hallullm.detection.whitebox.token_probability import MTPScorer
+from hallullm.detection.whitebox.tokens import TokenFilter
 
 scorer = MTPScorer(TokenFilter(skip_special=True, skip_punctuation=True))
 result = DetectionPipeline([scorer]).detect(token_example)
@@ -123,14 +123,14 @@ save_detection(result, token_example, "runs/mtp.json")
 | `LNTPScorer(token_filter=...)` | `TokenFilter \| None`, `None` | Token selection; see [MTP](#mtp). |
 
 ```bash
-hallucination-detection detect --method lntp \
+hallullm detect --method lntp \
   --model Qwen/Qwen2.5-1.5B-Instruct --prompt "What do blue whales eat?" \
-  --format json --out lntp.json
+  --out lntp.json
 ```
 
 ```python
-from hallucination.detection.whitebox.token_probability import LNTPScorer
-from hallucination.detection.whitebox.tokens import TokenFilter
+from hallullm.detection.whitebox.token_probability import LNTPScorer
+from hallullm.detection.whitebox.tokens import TokenFilter
 
 result = DetectionPipeline([LNTPScorer(TokenFilter(skip_special=True))]).detect(token_example)
 save_detection(result, token_example, "runs/lntp.json")
@@ -149,13 +149,13 @@ save_detection(result, token_example, "runs/lntp.json")
 | `single_candidate_policy` | `str`, `"skip"` | `skip` excludes steps with only one exposed candidate; `zero` explicitly assigns zero entropy. If every step is skipped, scoring fails. |
 
 ```bash
-hallucination-detection detect --method token_entropy \
+hallullm detect --method token_entropy \
   --model Qwen/Qwen2.5-1.5B-Instruct --prompt "What do blue whales eat?" \
-  --format json --out entropy.json
+  --out entropy.json
 ```
 
 ```python
-from hallucination.detection.whitebox.entropy import TokenEntropyScorer
+from hallullm.detection.whitebox.entropy import TokenEntropyScorer
 
 result = DetectionPipeline([
     TokenEntropyScorer(aggregation="mean", min_coverage=0.9),
@@ -180,8 +180,8 @@ save_detection(result, token_example, "runs/entropy.json")
 **CLI:** use `--method eigenscore --model MODEL --num-samples 5`; `--method-options` accepts the scorer settings above. See also the [notebook](../examples/detection/01_real_whitebox_hidden_states_local.ipynb).
 
 ```python
-from hallucination.detection import DetectionExample
-from hallucination.detection.whitebox.eigenscore import EigenScoreScorer
+from hallullm.detection import DetectionExample
+from hallullm.detection.whitebox.eigenscore import EigenScoreScorer
 
 states = local_backend.generate_hidden_states(
     prompt, n_samples=5, hidden_state_layer=-1, hidden_state_pooling="mean",
@@ -205,7 +205,7 @@ save_detection(result, hidden_example, "runs/eigenscore.json")
 **CLI:** use `--method effective_rank --model MODEL --num-samples 5`.
 
 ```python
-from hallucination.detection.whitebox.effective_rank import EffectiveRankScorer
+from hallullm.detection.whitebox.effective_rank import EffectiveRankScorer
 
 result = DetectionPipeline([EffectiveRankScorer(normalize=True)]).detect(hidden_example)
 save_detection(result, hidden_example, "runs/effective_rank.json")
@@ -222,12 +222,12 @@ save_detection(result, hidden_example, "runs/effective_rank.json")
 | `normalize` | `bool`, `True` | Normalize case, whitespace, and punctuation. False compares stripped strings. |
 
 ```bash
-hallucination-detection benchmark --dataset jsonl --dataset-path answers.jsonl \
-  --method exact_match_consistency --granularity response --out-prefix runs/exact
+hallullm detect benchmark --dataset answers.jsonl \
+  --method exact_match_consistency --granularity response --out runs/exact.json
 ```
 
 ```python
-from hallucination.detection.blackbox.exact_match import ExactMatchConsistencyScorer
+from hallullm.detection.blackbox.exact_match import ExactMatchConsistencyScorer
 
 result = DetectionPipeline([ExactMatchConsistencyScorer(normalize=True)]).detect(sampled_example)
 save_detection(result, sampled_example, "runs/exact.json")
@@ -246,15 +246,15 @@ save_detection(result, sampled_example, "runs/exact.json")
 | `ignore_empty_samples` | `bool`, `True` | Drops blank samples; at least one usable sample must remain. |
 
 ```bash
-hallucination-detection benchmark --dataset jsonl --dataset-path answers.jsonl \
+hallullm detect benchmark --dataset answers.jsonl \
   --method response_cosine_consistency --granularity response \
   --embedding-model sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 \
-  --out-prefix runs/cosine
+  --out runs/cosine.json
 ```
 
 ```python
-from hallucination.detection.backends.embeddings import SentenceTransformerEmbeddingBackend
-from hallucination.detection.blackbox.response_cosine import ResponseCosineConsistencyScorer
+from hallullm.detection.backends.embeddings import SentenceTransformerEmbeddingBackend
+from hallullm.detection.blackbox.response_cosine import ResponseCosineConsistencyScorer
 
 embedding = SentenceTransformerEmbeddingBackend("sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2")
 result = DetectionPipeline([ResponseCosineConsistencyScorer(embedding)]).detect(sampled_example)
@@ -276,14 +276,14 @@ save_detection(result, sampled_example, "runs/cosine.json")
 | `base` | `float`, `2.0` | `2.0` for bits or `math.e` for nats. |
 
 ```bash
-hallucination-detection benchmark --dataset jsonl --dataset-path answers.jsonl \
+hallullm detect benchmark --dataset answers.jsonl \
   --method response_semantic_entropy --granularity response \
-  --nli-model MoritzLaurer/mDeBERTa-v3-base-mnli-xnli --out-prefix runs/semantic
+  --nli-model MoritzLaurer/mDeBERTa-v3-base-mnli-xnli --out runs/semantic.json
 ```
 
 ```python
-from hallucination.detection.backends.nli import BidirectionalNLIBackend
-from hallucination.detection.blackbox.response_semantic_entropy import ResponseSemanticEntropyScorer
+from hallullm.detection.backends.nli import BidirectionalNLIBackend
+from hallullm.detection.blackbox.response_semantic_entropy import ResponseSemanticEntropyScorer
 
 nli = BidirectionalNLIBackend("MoritzLaurer/mDeBERTa-v3-base-mnli-xnli")
 result = DetectionPipeline([
@@ -306,13 +306,13 @@ save_detection(result, sampled_example, "runs/semantic.json")
 | `unseen_floor` | `float`, `1e-12` | Probability floor for unseen n-grams, in (0,1]. |
 
 ```bash
-hallucination-detection benchmark --dataset jsonl --dataset-path sentences.jsonl \
-  --method selfcheck_ngram --granularity sentence --out-prefix runs/ngram
+hallullm detect benchmark --dataset sentences.jsonl \
+  --method selfcheck_ngram --granularity sentence --out runs/ngram.json
 ```
 
 ```python
-from hallucination.detection.blackbox.selfcheck_ngram import SelfCheckNgramScorer
-from hallucination.detection.pipelines.short_answer import BlackBoxSamplingPipeline
+from hallullm.detection.blackbox.selfcheck_ngram import SelfCheckNgramScorer
+from hallullm.detection.pipelines.short_answer import BlackBoxSamplingPipeline
 
 pipeline = BlackBoxSamplingPipeline(llm, sentence_scorers=[SelfCheckNgramScorer(n=1)])
 result = pipeline.detect(sampled_example)
@@ -335,15 +335,15 @@ save_detection(result, sampled_example, "runs/ngram.json")
 | `num_layers`, `device` | `int \| None`, `str \| None` | Overrides for the auxiliary scorer model. |
 
 ```bash
-hallucination-detection benchmark --dataset jsonl --dataset-path sentences.jsonl \
+hallullm detect benchmark --dataset sentences.jsonl \
   --method selfcheck_bertscore --granularity sentence \
-  --embedding-model roberta-large --out-prefix runs/bertscore
+  --embedding-model roberta-large --out runs/bertscore.json
 ```
 
 ```python
-from hallucination.detection.backends.embeddings import BERTScoreSimilarityBackend
-from hallucination.detection.blackbox.selfcheck_bertscore import SelfCheckBERTScoreScorer
-from hallucination.detection.pipelines.short_answer import BlackBoxSamplingPipeline
+from hallullm.detection.backends.embeddings import BERTScoreSimilarityBackend
+from hallullm.detection.blackbox.selfcheck_bertscore import SelfCheckBERTScoreScorer
+from hallullm.detection.pipelines.short_answer import BlackBoxSamplingPipeline
 
 similarity = BERTScoreSimilarityBackend(model_type="roberta-large", rescale_with_baseline=False)
 pipeline = BlackBoxSamplingPipeline(llm, sentence_scorers=[SelfCheckBERTScoreScorer(similarity)])
@@ -364,15 +364,15 @@ save_detection(result, sampled_example, "runs/bertscore.json")
 | `aggregation` | `str`, `"mean"` | `mean` or `max` of contradiction probabilities across samples. |
 
 ```bash
-hallucination-detection benchmark --dataset jsonl --dataset-path sentences.jsonl \
+hallullm detect benchmark --dataset sentences.jsonl \
   --method selfcheck_nli --granularity sentence \
-  --nli-model MoritzLaurer/mDeBERTa-v3-base-mnli-xnli --out-prefix runs/selfcheck_nli
+  --nli-model MoritzLaurer/mDeBERTa-v3-base-mnli-xnli --out runs/selfcheck_nli.json
 ```
 
 ```python
-from hallucination.detection.backends.nli import BidirectionalNLIBackend
-from hallucination.detection.blackbox.selfcheck_nli import SelfCheckNLIScorer
-from hallucination.detection.pipelines.short_answer import BlackBoxSamplingPipeline
+from hallullm.detection.backends.nli import BidirectionalNLIBackend
+from hallullm.detection.blackbox.selfcheck_nli import SelfCheckNLIScorer
+from hallullm.detection.pipelines.short_answer import BlackBoxSamplingPipeline
 
 nli = BidirectionalNLIBackend("MoritzLaurer/mDeBERTa-v3-base-mnli-xnli")
 pipeline = BlackBoxSamplingPipeline(
@@ -402,10 +402,10 @@ save_detection(result, sampled_example, "runs/selfcheck_nli.json")
 ```python
 import json
 from pathlib import Path
-from hallucination.detection import Evidence
-from hallucination.detection.backends.nli import BidirectionalNLIBackend
-from hallucination.detection.evidence import FActScoreScorer, LocalCorpusRetriever, NLIEvidenceVerifier
-from hallucination.detection.pipelines import EvidenceVerificationPipeline
+from hallullm.detection import Evidence
+from hallullm.detection.backends.nli import BidirectionalNLIBackend
+from hallullm.detection.evidence import FActScoreScorer, LocalCorpusRetriever, NLIEvidenceVerifier
+from hallullm.detection.pipelines import EvidenceVerificationPipeline
 
 documents = [Evidence(**json.loads(line)) for line in Path("evidence.jsonl").read_text().splitlines() if line.strip()]
 verifier = NLIEvidenceVerifier(BidirectionalNLIBackend("MoritzLaurer/mDeBERTa-v3-base-mnli-xnli"))
@@ -432,7 +432,7 @@ save_detection(result, sampled_example, "runs/factscore.json")
 **CLI:** use `--method p_true --model MODEL`; an API backend must be configured explicitly when used.
 
 ```python
-from hallucination.detection import PTrueScorer
+from hallullm.detection import PTrueScorer
 
 result = DetectionPipeline([PTrueScorer(llm, normalize_ab=True)]).detect(sampled_example)
 save_detection(result, sampled_example, "runs/p_true.json")
@@ -455,8 +455,8 @@ save_detection(result, sampled_example, "runs/p_true.json")
 **CLI:** use `--method cove_detector --model MODEL`. For the separate answer-revision method, see [CoVe mitigation](mitigation.md#cove).
 
 ```python
-from hallucination.detection import CoVeScorer
-from hallucination.detection.backends.nli import BidirectionalNLIBackend
+from hallullm.detection import CoVeScorer
+from hallullm.detection.backends.nli import BidirectionalNLIBackend
 
 nli = BidirectionalNLIBackend("MoritzLaurer/mDeBERTa-v3-base-mnli-xnli")
 result = DetectionPipeline([CoVeScorer(llm, nli=nli, max_questions=5)]).detect(sampled_example)
@@ -479,8 +479,8 @@ save_detection(result, sampled_example, "runs/cove_detection.json")
 **CLI:** use `--method llm_judge --judge-model MODEL`, or `--method llm_panel` with repeated judge-model arguments. Benchmark truthfulness/info judges have a different contract; see the [benchmark guide](benchmark.md).
 
 ```python
-from hallucination.detection import LLMJudgeScorer, LLMPanelScorer
-from hallucination.detection.backends.api import OpenAIChatBackend
+from hallullm.detection import LLMJudgeScorer, LLMPanelScorer
+from hallullm.detection.backends.api import OpenAIChatBackend
 
 judge_backend = OpenAIChatBackend("gpt-4o")
 judge = LLMJudgeScorer(judge_backend, mode="binary", judge_name="independent-judge")

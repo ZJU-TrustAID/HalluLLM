@@ -1,16 +1,17 @@
 import json
+import sys
 from pathlib import Path
 
 import yaml
 
-from hallucination.detection import Detector
-from hallucination.detection.api.report import DetectionReport
-from hallucination.detection.backends.api import CallableLLMBackend
-from hallucination.detection.core.results import DetectionResult, ScoreResult
+from hallullm.detection import Detector
+from hallullm.detection.api.report import DetectionReport
+from hallullm.detection.backends.api import CallableLLMBackend
+from hallullm.detection.core.results import DetectionResult, ScoreResult
 
 
 def test_hub_method_and_model_source(tmp_path, monkeypatch):
-    from hallucination import hub_adapter
+    from hallullm import hub_adapter
 
     seen = {}
 
@@ -31,7 +32,7 @@ def test_hub_method_and_model_source(tmp_path, monkeypatch):
                 response="answer",
             )
 
-    monkeypatch.setattr("hallucination.detection.Detector", Backend)
+    monkeypatch.setattr("hallullm.detection.Detector", Backend)
     assert (
         hub_adapter.run_detection(
             {
@@ -48,6 +49,25 @@ def test_hub_method_and_model_source(tmp_path, monkeypatch):
     assert seen["method"] == "mtp" and seen["model"] == "/models/test"
     assert "preset" not in seen
     assert json.loads((tmp_path / "result.json").read_text())["data"]["method"] == "mtp"
+
+
+def test_hub_benchmark_uses_nested_cli(tmp_path, monkeypatch):
+    from hallullm import hub_adapter
+
+    captured = []
+
+    def fake_run(command):
+        captured.extend(command)
+        return 2, ""
+
+    monkeypatch.setattr(hub_adapter, "_run_cli", fake_run)
+    config = {
+        "chapter_params": {"bench_detection_method": "mtp", "detection_dataset": "textbook_toy"},
+        "models": {"default": {"source": "local_path", "path": "/models/test"}},
+    }
+    assert hub_adapter.run_benchmark_detection(config, tmp_path) == 2
+    assert captured[:5] == [sys.executable, "-m", "hallullm", "detect", "benchmark"]
+    assert captured[captured.index("--out") + 1] == str(tmp_path / "detection_benchmark.json")
 
 
 def test_frontend_manifest_has_methods_not_backend_presets():
@@ -76,7 +96,7 @@ def test_sentence_only_report_aggregates_selected_method():
 def test_live_method_ids_match_public_registry():
     import re
 
-    from hallucination.detection.methods import METHODS
+    from hallullm.detection.methods import METHODS
 
     root = Path(__file__).parents[1]
     code = (root / "web_demo/static/real.js").read_text()
@@ -92,7 +112,7 @@ def test_live_method_ids_match_public_registry():
 
 
 def test_api_transport_uses_explicit_client_configuration(monkeypatch):
-    from hallucination.detection.backends.factory import create_backend
+    from hallullm.detection.backends.factory import create_backend
 
     captured = {}
 

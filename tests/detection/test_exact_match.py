@@ -1,7 +1,7 @@
-from hallucination.detection.blackbox.exact_match import (
+from hallullm.detection.blackbox.exact_match import (
     ExactMatchConsistencyScorer,
 )
-from hallucination.detection.core.results import DetectionExample
+from hallullm.detection.core.results import DetectionExample
 
 
 def test_exact_match_consistency_uses_samples_only():

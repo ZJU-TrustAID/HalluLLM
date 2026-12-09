@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 
-from hallucination.mitigation.api.report import MitigationReport
+from hallullm.mitigation.api.report import MitigationReport
 
 
 def test_report_json_roundtrip(tmp_path) -> None:

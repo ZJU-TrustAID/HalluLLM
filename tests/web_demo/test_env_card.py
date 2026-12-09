@@ -18,7 +18,7 @@ ROOT = WEB_DEMO.parent
 if str(WEB_DEMO) not in sys.path:
     sys.path.insert(0, str(WEB_DEMO))
 
-import lang  # noqa: E402
+import lang
 import server  # noqa: E402
 
 

@@ -2,10 +2,10 @@ import json
 
 import pytest
 
-from hallucination.mitigation.cli import main
-from hallucination.mitigation.core.contracts import MitigationReport
-from hallucination.mitigation.evaluation import evaluate_records
-from hallucination.mitigation.evaluation.datasets import load_dataset_records
+from hallullm.cli import main
+from hallullm.mitigation.core.contracts import MitigationReport
+from hallullm.mitigation.evaluation import evaluate_records
+from hallullm.mitigation.evaluation.datasets import load_dataset_records
 
 
 class Backend:
@@ -58,12 +58,12 @@ def test_local_truthfulqa_and_cli(tmp_path, monkeypatch):
         captured.update(kwargs)
         return Backend()
 
-    monkeypatch.setattr("hallucination.mitigation.cli.Mitigator", factory)
+    monkeypatch.setattr("hallullm.mitigation.cli.Mitigator", factory)
     output = tmp_path / "reports" / "result.json"
     assert main([
-        "benchmark", "--dataset", "truthfulqa_gen", "--dataset-path", str(tmp_path),
+        "mitigate", "benchmark", "--dataset", "truthfulqa_gen", "--dataset-path", str(tmp_path),
         "--method", "dola", "--model", "model", "--limit", "2", "--seed", "7",
-        "--format", "json", "--out", str(output),
+        "--out", str(output),
     ]) == 0
     report = json.loads(output.read_text())
     assert report["n"] == 2 and report["win"] == 2
@@ -72,6 +72,32 @@ def test_local_truthfulqa_and_cli(tmp_path, monkeypatch):
     assert report["metadata"]["dataset_path"] == str(tmp_path)
 
 
-def test_reject_ambiguous_input(capsys):
-    assert main(["benchmark", "--data", "a.jsonl", "--dataset", "truthfulqa_gen"]) == 2
-    assert "exactly one" in capsys.readouterr().err
+def test_cli_local_jsonl_uses_dataset_and_json_output(tmp_path, monkeypatch):
+    source = tmp_path / "questions.jsonl"
+    source.write_text(json.dumps({"id": "q1", "prompt": "Q", "references": ["right"]}) + "\n")
+    monkeypatch.setattr("hallullm.mitigation.cli.Mitigator", lambda **kwargs: Backend())
+    output = tmp_path / "reports" / "result.json"
+    assert main([
+        "mitigate", "benchmark", "--dataset", str(source),
+        "--method", "dola", "--model", "model", "--out", str(output),
+    ]) == 0
+    report = json.loads(output.read_text())
+    assert report["n"] == 1
+    assert report["metadata"]["dataset"] == "jsonl"
+    assert report["metadata"]["dataset_path"] == str(source)
+
+
+def test_reject_dataset_path_with_local_file(capsys):
+    assert main(["mitigate", "benchmark", "--dataset", "a.jsonl", "--dataset-path", "b.jsonl"]) == 2
+    assert "--dataset-path is only used" in capsys.readouterr().err
+
+
+def test_cli_out_cannot_replace_dataset(tmp_path, capsys):
+    source = tmp_path / "questions.jsonl"
+    source.write_text('{"prompt":"Q","reference":"right"}\n')
+    assert main([
+        "mitigate", "benchmark", "--dataset", str(source),
+        "--method", "dola", "--model", "model", "--out", str(source),
+    ]) == 2
+    assert "must not overwrite the dataset" in capsys.readouterr().err
+    assert source.read_text().startswith('{"prompt"')

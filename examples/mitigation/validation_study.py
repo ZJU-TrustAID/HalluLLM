@@ -11,8 +11,8 @@ import json
 import pathlib
 import time
 
-from hallucination.mitigation import Mitigator
-from hallucination.mitigation.evaluation import evaluate_records
+from hallullm.mitigation import Mitigator
+from hallullm.mitigation.evaluation import evaluate_records
 
 STUDIES = [
     ("dola", "truthfulqa_gen", 24),

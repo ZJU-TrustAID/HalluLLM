@@ -17,8 +17,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
-from hallucination import model_paths  # noqa: E402
-from hallucination.model_paths import (  # noqa: E402
+from hallullm import model_paths  # noqa: E402
+from hallullm.model_paths import (  # noqa: E402
     is_complete,
     local_model_directory,
     local_models,
@@ -91,7 +91,7 @@ def fake_download(monkeypatch):
 # -- directory layout ------------------------------------------------------------------
 
 def test_repo_root_is_the_integrated_repository_in_a_checkout(tmp_path, monkeypatch) -> None:
-    package = tmp_path / "hallucination"
+    package = tmp_path / "HalluLLM"
     package.mkdir()
     assert model_paths.default_models_root(package) == package / "models"  # standalone: the package's own
     (tmp_path / "hub").mkdir()
@@ -310,7 +310,7 @@ def test_failing_progress_hook_does_not_break_the_download(models_root, fake_dow
 # -- entry points ----------------------------------------------------------------------
 
 def test_hub_adapter_binds_repo_to_local_snapshot(models_root, fake_download) -> None:
-    from hallucination import hub_adapter
+    from hallullm import hub_adapter
 
     binding = hub_adapter._model_binding({"source": "hf", "repo": "org/model"})
     assert binding == {"model": str((models_root / "org" / "model").resolve())}
@@ -318,7 +318,7 @@ def test_hub_adapter_binds_repo_to_local_snapshot(models_root, fake_download) ->
 
 
 def test_hub_adapter_keeps_local_paths_and_api_entries(models_root, no_download) -> None:
-    from hallucination import hub_adapter
+    from hallullm import hub_adapter
 
     assert hub_adapter._model_binding({"source": "local_path", "path": "/data/models/x"}) == {"model": "/data/models/x"}
     api = {"source": "api", "api": {"base_url": "https://api.openai.com/v1", "model": "gpt", "api_key_env": "KEY"}}
@@ -326,7 +326,7 @@ def test_hub_adapter_keeps_local_paths_and_api_entries(models_root, no_download)
 
 
 def test_hub_adapter_model_string_resolves_every_repo(models_root, fake_download) -> None:
-    from hallucination import hub_adapter
+    from hallullm import hub_adapter
 
     config = {"models": {"default": {"source": "hf", "repo": "org/model"}}}
     assert hub_adapter._model_string(config) == str((models_root / "org" / "model").resolve())

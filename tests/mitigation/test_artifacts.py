@@ -3,13 +3,13 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from hallucination.mitigation.core.artifacts import (
+from hallullm.mitigation.core.artifacts import (
     ITIArtifact,
     ITIHead,
     SteeringArtifact,
 )
-from hallucination.mitigation.core.errors import ArtifactMismatchError
-from hallucination.mitigation.methods.caa import fit_caa_from_activations
+from hallullm.mitigation.core.errors import ArtifactMismatchError
+from hallullm.mitigation.methods.caa import fit_caa_from_activations
 
 
 def test_fit_caa_uses_mean_difference_and_normalizes() -> None:

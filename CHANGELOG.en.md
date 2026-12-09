@@ -1,6 +1,6 @@
 # Changelog (English edition)
 
-All notable changes to `hallucination-toolkit` are documented here.
+All notable changes to `HalluLLM` are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 This is the English edition of `CHANGELOG.md`; the Chinese file stays the source of record.
 
@@ -8,6 +8,8 @@ This is the English edition of `CHANGELOG.md`; the Chinese file stays the source
 
 ### Changed
 
+- Renamed the toolkit to HalluLLM. The distribution is `HalluLLM`, Python imports use `hallullm`, and the CLI uses `hallullm detect` / `hallullm mitigate`, with a `benchmark` subcommand under each. The `hallullm-detection` and `hallullm-mitigation` entry points were removed. The repository directory, hub component ID, environment name, and workbench use the new name.
+- Both benchmark commands now use `--dataset` for a registered dataset or local file, `--checkpoint` for progress, and `--out` for the report. Single runs and benchmarks default to JSON for a `.json` output path. Detection no longer creates a CSV automatically; the Python API still supports explicit CSV export.
 - Detection now uses `Detector(method=..., model=...)` and CLI `--method/--model`, with HF as the default transport and explicit API transport configuration. Removed detection presets, implicit teaching defaults, and scorer substitution. Auxiliary models load only when required. Single-answer detection and benchmarks share the method factory; existing-answer token scoring preserves the supplied answer.
 - Hub forms now select a method and model. Live frontend, worker, visualization, and toolkit use canonical method IDs without short-name translation. Old detection preset arguments are no longer accepted; saved experiment configurations must select a method. Valid named mitigation configurations remain available.
 
@@ -35,7 +37,7 @@ This is the English edition of `CHANGELOG.md`; the Chinese file stays the source
 - Repository-level checks in `tests/test_english_version.py`: dictionary key parity, every
   used key exists, no hardcoded Chinese in logic files, no language branches outside the
   runtime, content packs isomorphic, shared files identical across copies.
-- New `hallucination/model_paths.py` (the reference implementation of the repo-root
+- New `HalluLLM/model_paths.py` (the reference implementation of the repo-root
   `MODEL_SNAPSHOT.md`): a Hugging Face repo ID resolves to the shared `models/<org>/<name>`
   directory. A complete local snapshot (including the flat `models/<name>` layout) is used as
   is; otherwise the first real run downloads it there instead of into the HF cache. Without
@@ -141,7 +143,7 @@ This is the English edition of `CHANGELOG.md`; the Chinese file stays the source
   idle worker at once); `POST api/real/unload` is now a real release instead of a compatible
   no-op; `GET api/real/status` adds `idle_unload_minutes`, `unload_at` and `worker_pid`, and
   `loaded` is true while a worker is resident (`service_mode` stays `"worker"`). The value is
-  kept in the chapter's own browser key `envcard.hallucination.idle.v1` and is never sent to
+  kept in the chapter's own browser key `envcard.hallullm.idle.v1` and is never sent to
   the hub as part of `common`. Tests: `tests/web_demo/test_real_worker_mode.py`.
 - The preset replay has a new theme, `long_answer` (a biography), available to FActScore only (the flow is
   still: get the answer first, then pick a method). The theme is the biography "Introduce Cai Lun."; its long answer splits into three atomic facts
@@ -229,9 +231,9 @@ This is the English edition of `CHANGELOG.md`; the Chinese file stays the source
 ### Added
 
 - TruthfulQA dataset converter for ITI probe fitting
-  (`hallucination.mitigation.datasets`): reads the official parquet/CSV
+  (`hallullm.mitigation.datasets`): reads the official parquet/CSV
   tables (generation and mc2 configs, `python -m
-  hallucination.mitigation.datasets ...`) and emits
+  hallullm.mitigation.datasets ...`) and emits
   `{"prompt","response","label"}` JSONL with the official honest_llama
   preprocessing rules — `correct_answers` → 1, `incorrect_answers` → 0,
   mc2 labels verbatim, `Q: ... A: ...` completion strings, and per-record
@@ -272,7 +274,7 @@ This is the English edition of `CHANGELOG.md`; the Chinese file stays the source
   saved ITI probe path + model are recorded for the status display.
   `/api/real/load` becomes a probe (full load in a subprocess, freed on
   exit); `/api/real/unload` is kept as a compatible no-op; the
-  `HALLUCINATION_DEMO_IDLE_UNLOAD_MINUTES` escape hatch is gone (nothing
+  `HALLULLM_DEMO_IDLE_UNLOAD_MINUTES` escape hatch is gone (nothing
   stays resident). `GET /api/real/status` reports
   `service_mode: "worker"` plus `last_used_at` / `last_probe` /
   `active_runs` / `fitting` / `probe_stale` (the live-mode description
@@ -285,7 +287,7 @@ This is the English edition of `CHANGELOG.md`; the Chinese file stays the source
 ### Changed
 
 - Version check now prefers the official-site proxy
-  (`https://trustllm.trustaid.net/api/toolkit/versions/?c=hallucination&v=<local>`):
+  (`https://trustllm.trustaid.net/api/toolkit/versions/?c=hallullm&v=<local>`):
   the site fetches `versions.json` server-side and counts fetches per component
   and local version (the report doubles as a version distribution), and the
   page falls back to raw.githubusercontent / jsdelivr when the site is
@@ -294,7 +296,7 @@ This is the English edition of `CHANGELOG.md`; the Chinese file stays the source
 ## [1.0.0] - 2026-11-08
 
 First public release. Starting with this version the toolkit carries its own
-version line inside the monorepo (`hallucination-vX.Y.Z` tags, mirrored in the
+version line inside the monorepo (`hallullm-vX.Y.Z` tags, mirrored in the
 repository-root `versions.json`); the web demo shows the version in the
 bottom-right corner and nags (dismissible) when a newer release is published.
 
@@ -332,26 +334,22 @@ bottom-right corner and nags (dismissible) when a newer release is published.
 
 Merge of the two former standalone packages into one distribution:
 
-- `hallucination-detection` 0.3.0 → `hallucination.detection`
-- `hallucination-mitigation` 0.1.0 → `hallucination.mitigation`
+- Detection and mitigation were merged into one distribution.
 
 Breaking changes relative to the former packages:
 
-- Import paths changed from `hallucination_detection` / `hallucination_mitigation`
-  to `hallucination.detection` / `hallucination.mitigation`.
+- The former standalone import paths moved under one top-level package.
 - `requires-python` raised to `>=3.10` (the former detection package allowed 3.9).
 - The mitigation `detect` extra is gone: the detection subpackage ships in the
   same distribution.
-- CLI entry points keep their names (`hallucination-detection`,
-  `hallucination-mitigation`); module execution moved to
-  `python -m hallucination.detection` / `python -m hallucination.mitigation`.
+- Module execution is available through the detection and mitigation subpackages.
 - Single version line for the whole toolkit; one CHANGELOG, one release tag
   scheme (`vX.Y.Z`).
 
 Feature set is the union of both former packages at the versions above; see
 [docs/detection.md](docs/detection.md) and [docs/mitigation.md](docs/mitigation.md).
 
-### Detection (from `hallucination-detection` 0.3.0)
+### Detection (from `hallullm-detection` 0.3.0)
 
 - White-box MTP, LNTP, token entropy, experimental EigenScore / effective rank.
 - Response-level exact-match, cosine, semantic entropy; sentence-level
@@ -361,7 +359,7 @@ Feature set is the union of both former packages at the versions above; see
   ECE/Brier/NLL), offline benchmark runner, `Detector` facade, CLI,
   dataset adapters, 23 tutorials, local web demo.
 
-### Mitigation (from `hallucination-mitigation` 0.1.0)
+### Mitigation (from `hallullm-mitigation` 0.1.0)
 
 - DoLa layer-contrast decoding; CAD context-aware decoding with dual KV caches.
 - CAA activation steering with JSON/NPZ artifacts; ITI per-head probe steering.

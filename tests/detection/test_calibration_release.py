@@ -3,14 +3,14 @@ from itertools import permutations
 
 import pytest
 
-from hallucination.detection.calibration import (
+from hallullm.detection.calibration import (
     CalibrationBundle,
     CalibrationRegistry,
     ProbabilityCalibrator,
     ThresholdCalibrator,
 )
-from hallucination.detection.cli import main
-from hallucination.detection.core.results import (
+from hallullm.cli import main
+from hallullm.detection.core.results import (
     DetectionResult,
     ScoreResult,
     UnitResult,
@@ -244,8 +244,8 @@ def test_cli_rejects_orientation_and_same_file(tmp_path, capsys):
 
 
 def test_benchmark_uses_score_level_and_default_threshold():
-    from hallucination.detection.datasets.schema import DatasetRecord
-    from hallucination.detection.evaluation import BenchmarkRunner
+    from hallullm.detection.datasets.schema import DatasetRecord
+    from hallullm.detection.evaluation import BenchmarkRunner
 
     class Pipeline:
         def detect(self, example):

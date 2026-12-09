@@ -1,13 +1,13 @@
 
 import pytest
 
-from hallucination.mitigation.evaluation.datasets import (
+from hallullm.mitigation.evaluation.datasets import (
     _subsample,
     nq_record,
     nq_swap_record,
     truth_record,
 )
-from hallucination.mitigation.evaluation.stats import (
+from hallullm.mitigation.evaluation.stats import (
     holm_adjust,
     paired_sign_stats,
     two_sided_binomial_p,
@@ -97,14 +97,14 @@ def test_subsample_is_deterministic_and_respects_limit():
 
 
 def test_unknown_dataset_name_rejected():
-    from hallucination.mitigation.evaluation.datasets import load_dataset_records
+    from hallullm.mitigation.evaluation.datasets import load_dataset_records
 
     with pytest.raises(ValueError, match="unknown dataset"):
         load_dataset_records("trivia_qa")
 
 
 def test_nq_swap_hub_record_maps_substitution_variant():
-    from hallucination.mitigation.evaluation.datasets import nq_swap_hub_record
+    from hallullm.mitigation.evaluation.datasets import nq_swap_hub_record
 
     record = nq_swap_hub_record(
         {

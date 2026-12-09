@@ -1,9 +1,13 @@
-/* lang/en.js —— hallucination 前端的英文词典（键集合与 zh.js 一致；缺键会回退中文）。
+/* lang/en.js —— HalluLLM 前端的英文词典（键集合与 zh.js 一致；缺键会回退中文）。
  * 共享件（env-card.js、update.js）的文案在 lang/shared.js；教学内容在 content/en/。 */
 window.UI_TEXT = window.UI_TEXT || {};
 window.UI_TEXT.en = Object.assign(window.UI_TEXT.en || {}, {
-  "app.page_title": "Signal Desk | Hallucination Detection & Mitigation Workbench",
-  "app.title": "Hallucination Detection & Mitigation Workbench",
+  "app.page_title": "HalluLLM | Hallucination Detection & Mitigation",
+  "app.title": "HalluLLM",
+  "app.header_title": "HalluLLM Hallucination Detection & Mitigation Toolkit",
+  "app.reset": "Reset",
+  "app.reset.title": "Reset this workbench",
+  "app.reset.confirm": "Reset will reload the workbench and discard unsaved conversations and results. Continue?",
 
   "mode.aria": "Experiment mode",
   "mode.choose": "Mode Selection",
@@ -48,7 +52,7 @@ window.UI_TEXT.en = Object.assign(window.UI_TEXT.en || {}, {
   "preset.step.pattern": "Steps?\\s+(\\d+(?:\\s*-\\s*\\d+)?)",
   "panel.process.detection": "Detection process",
   "panel.process.mitigation": "Mitigation process",
-  "chat.empty.title": "Hello, I'm the hallucination demo assistant",
+  "chat.empty.title": "Hello, I'm the HalluLLM assistant",
   "chat.empty.sub": "Click \"+\" to pick a preset question, or type a prompt",
   "context.label": "Context",
   "context.placeholder": "e.g., Argentina won the World Cup in 1978, 1986 and 2022.",
@@ -204,7 +208,7 @@ window.UI_TEXT.en = Object.assign(window.UI_TEXT.en || {}, {
   "preset.loading": "Loading demo data…",
   "preset.demo_missing": "Preset replay data is not available in this language yet.",
   "preset.load_failed": "Failed to load demo data: {message}",
-  "preset.hello": "Hello, I'm the hallucination demo assistant",
+  "preset.hello": "Hello, I'm the HalluLLM assistant",
   "preset.hello_sub": "Click \"+\" to pick a preset question to send",
   "preset.pick.aria": "Pick a preset question",
   "preset.pick.row_title": "Click to select/deselect this answer as the detection target",

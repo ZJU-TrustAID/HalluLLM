@@ -2,9 +2,9 @@ import math
 
 import pytest
 
-from hallucination.detection.backends.demo import DemoPTrueBackend
-from hallucination.detection.core.results import DetectionExample
-from hallucination.detection.whitebox.p_true import PTrueScorer
+from hallullm.detection.backends.demo import DemoPTrueBackend
+from hallullm.detection.core.results import DetectionExample
+from hallullm.detection.whitebox.p_true import PTrueScorer
 
 
 class _LogprobBackend:

@@ -8,9 +8,9 @@ pytest.importorskip("pandas")
 
 import pandas as pd
 
-from hallucination.mitigation.core.errors import ConfigError
-from hallucination.mitigation.datasets import convert
-from hallucination.mitigation.datasets.truthfulqa import (
+from hallullm.mitigation.core.errors import ConfigError
+from hallullm.mitigation.datasets import convert
+from hallullm.mitigation.datasets.truthfulqa import (
     _answer_list,
     convert_table,
     convert_truthfulqa,
@@ -150,7 +150,7 @@ def test_invalid_arguments_raise_config_error() -> None:
 
 
 def test_module_cli_writes_jsonl(tmp_path) -> None:
-    from hallucination.mitigation.datasets.__main__ import main
+    from hallullm.mitigation.datasets.__main__ import main
 
     source = tmp_path / "table.csv"
     source.write_text(

@@ -1,6 +1,6 @@
 # NOTICE
 
-`hallucination-toolkit` is an independent, clean-room implementation of
+`HalluLLM` is an independent, clean-room implementation of
 published hallucination detection and inference-time mitigation methods,
 written as the executable companion to a book on trustworthy LLMs.
 

@@ -1,16 +1,16 @@
 import pytest
 
-from hallucination.detection.backends.demo import (
+from hallullm.detection.backends.demo import (
     DemoNLIBackend,
     HashingEmbeddingBackend,
 )
-from hallucination.detection.blackbox.response_semantic_entropy import (
+from hallullm.detection.blackbox.response_semantic_entropy import (
     ResponseSemanticEntropyScorer,
 )
-from hallucination.detection.calibration import CalibrationBundle, ProbabilityCalibrator
-from hallucination.detection.datasets.schema import DatasetRecord
-from hallucination.detection.evaluation import BenchmarkRunner
-from hallucination.detection.methods import build_method
+from hallullm.detection.calibration import CalibrationBundle, ProbabilityCalibrator
+from hallullm.detection.datasets.schema import DatasetRecord
+from hallullm.detection.evaluation import BenchmarkRunner
+from hallullm.detection.methods import build_method
 
 
 def _pipeline():

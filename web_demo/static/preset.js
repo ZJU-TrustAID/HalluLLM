@@ -1,6 +1,6 @@
 /* 第六章幻觉 Demo(预设回放面板)——移植自教材站点 hallucination-lab 组件(TSX → 原生 JS)。
  *
- * 布局与交互沿用本工作台(Signal Desk)的卡片式模板:
+ * 布局与交互沿用本工作台(HalluLLM)的卡片式模板:
  * ① 大类页签横条 / ② 模型问答(左,跨两行)/ ③ 方法选择(右上)/ ④ 参数设置(右下)/
  * ⑤ 输出结果(预置采样,条件显示)/ ⑥ 检测结果(按回答记录归档,多方法标签切换)。
  * 预设答案与可视化使用内容包 content/{lang}/demo.json(由 scripts/build_demo_data.py 用本工具包的
@@ -144,6 +144,58 @@ const hlState = {
   nextMessageId: 0,
 };
 
+function savePresetHistory() {
+  if (!hlState.data) return;
+  const records = hlState.records.slice(-20);
+  const ids = new Set(records.map((record) => record.id));
+  HalluHistory.write("preset", {
+    records,
+    resultsByRecord: Object.fromEntries(Object.entries(hlState.resultsByRecord)
+      .filter(([id]) => ids.has(id))
+      .map(([id, list]) => [id, list.map(({ themeId, methodKey, pageId }) => ({ themeId, methodKey, pageId }))])),
+    activeResultIdx: Object.fromEntries(Object.entries(hlState.activeResultIdx).filter(([id]) => ids.has(id))),
+    targetId: ids.has(hlState.targetId) ? hlState.targetId : null,
+    pageId: hlState.pageId, themeId: hlState.themeId, methodKey: hlState.methodKey,
+    sampleCount: hlState.sampleCount, sampledKey: hlState.sampledKey,
+  });
+}
+
+function restorePresetHistory() {
+  const saved = HalluHistory.read("preset");
+  if (!hlState.data || !saved || !Array.isArray(saved.records)) return;
+  const records = saved.records.filter((record) => record && typeof record.id === "string"
+    && typeof record.themeId === "string" && typeof record.prompt === "string"
+    && typeof record.response === "string").slice(-20);
+  const ids = new Set(records.map((record) => record.id));
+  hlState.records = records;
+  hlState.messages = records.flatMap((record, index) => [
+    { id: index * 2, role: "user", text: record.prompt },
+    { id: index * 2 + 1, role: "assistant", text: record.response,
+      themeId: record.themeId, recordId: record.id, streaming: false },
+  ]);
+  hlState.nextMessageId = hlState.messages.length;
+  hlState.targetId = ids.has(saved.targetId) ? saved.targetId : null;
+  hlState.resultsByRecord = Object.fromEntries(Object.entries(saved.resultsByRecord || {})
+    .filter(([id, list]) => ids.has(id) && Array.isArray(list))
+    .map(([id, list]) => [id, list.flatMap((item) => {
+      if (!item || typeof item !== "object") return [];
+      const page = HL_PAGE_DEFS.find((entry) => entry.id === item.pageId);
+      const method = page && hlState.data[page.methodsKey]?.find((entry) => entry.key === item.methodKey);
+      const payload = hlState.data.results[`${item.methodKey}|${item.themeId}`];
+      return page && method && payload ? [{ payload, themeId: item.themeId, methodKey: item.methodKey,
+        pageId: page.id, title: `${pageNav(page)} · ${hlDisplayName(method)}` }] : [];
+    })]));
+  hlState.activeResultIdx = saved.activeResultIdx && typeof saved.activeResultIdx === "object"
+    ? saved.activeResultIdx : {};
+  if (HL_PAGE_DEFS.some((page) => page.id === saved.pageId)) hlState.pageId = saved.pageId;
+  if (typeof saved.themeId === "string") hlState.themeId = saved.themeId;
+  if (typeof saved.methodKey === "string") hlState.methodKey = saved.methodKey;
+  if (Number.isInteger(saved.sampleCount) && saved.sampleCount >= 2 && saved.sampleCount <= 8)
+    hlState.sampleCount = saved.sampleCount;
+  if (typeof saved.sampledKey === "string" && ids.has(saved.sampledKey.split("|").at(-1)))
+    hlState.sampledKey = saved.sampledKey;
+}
+
 /* 六卡片 DOM 引用(hlBuildShell 建立) */
 const hlRefs = {};
 
@@ -161,7 +213,7 @@ function hlDerived() {
   const methods = source[page.methodsKey];
   /* 提示词对当前页签不可用时回退到第一个可用项;方法须由用户显式选择,不自动回退。 */
   const theme = themes.find((item) => item.id === themeId) ?? themes[0] ?? null;
-  /* 当前检测/缓解目标:手动点选的回答优先,否则默认最新一条(Signal Desk 规则)。 */
+  /* 当前检测/缓解目标:手动点选的回答优先,否则默认最新一条(HalluLLM 规则)。 */
   const target = (targetId ? records.find((item) => item.id === targetId) : undefined) ?? records[records.length - 1] ?? null;
   const targetIndex = target ? records.indexOf(target) + 1 : 0;
   /* 方法可用性按「检测目标回答的场景」判断(与预置结果键一致),无目标时回退输入框所选场景。 */
@@ -1418,6 +1470,7 @@ async function hlGenerateAnswer() {
     done.recordId = recordId;
   }
   hlRenderAll();
+  savePresetHistory();
 }
 
 /* 抽样:需采样的一致性方法先点「抽样」,完成后 ⑤ 输出结果框才显示采样回答。 */
@@ -1434,6 +1487,7 @@ async function hlSampleAnswers() {
   } finally {
     if (hlState.runToken === token) hlState.sampling = false;
     hlRenderAll();
+    savePresetHistory();
   }
 }
 
@@ -1479,6 +1533,7 @@ async function hlRunMethod() {
     if (hlState.runToken === token) {
       hlState.running = false;
       hlRenderAll();
+      savePresetHistory();
     }
   }
 }
@@ -1505,7 +1560,15 @@ async function hlRunMethod() {
       ? t("preset.demo_missing")
       : tf("preset.load_failed", { message: error instanceof Error ? error.message : String(error) });
   }
+  restorePresetHistory();
   hlRenderAll();
+  let historyTimer;
+  const scheduleSave = () => {
+    clearTimeout(historyTimer);
+    historyTimer = setTimeout(savePresetHistory, 180);
+  };
+  for (const event of ["click", "input", "change"]) document.addEventListener(event, scheduleSave);
+  window.addEventListener("pagehide", () => { clearTimeout(historyTimer); savePresetHistory(); });
 })();
 
 /* 实时工作台复用预设的渲染器（结构与 preset.js 共用，见 real.js 的 renderResultsPanel）：

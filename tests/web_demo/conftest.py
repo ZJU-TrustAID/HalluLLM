@@ -31,7 +31,7 @@ def _write_snapshot(models_root: Path, relative: str, *, weights: bool = True) -
 @pytest.fixture
 def models_root(tmp_path, monkeypatch) -> Path:
     """把共享模型目录指到临时目录：本章对 models/ 的查询与下载都落在 tmp_path/models。"""
-    from hallucination import model_paths
+    from hallullm import model_paths
 
     root = tmp_path / "models"
     monkeypatch.setattr(model_paths, "default_models_root", lambda root=None: tmp_path / "models")

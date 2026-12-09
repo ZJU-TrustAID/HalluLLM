@@ -1,4 +1,4 @@
-"""Light dispatcher for the Signal Desk workbench (轻服务架构).
+"""Light dispatcher for the HalluLLM workbench (轻服务架构).
 
 The demo server never loads weights itself. Every real call is executed in a
 ``worker.py`` subprocess — load → compute → stream NDJSON — so GPU memory is
@@ -34,7 +34,7 @@ from typing import Any
 
 from lang import current_lang, lang_env, tr, use_request_lang
 
-from hallucination.detection.methods import HIDDEN_METHODS, METHODS, TOKEN_METHODS
+from hallullm.detection.methods import HIDDEN_METHODS, METHODS, TOKEN_METHODS
 
 WORKER = Path(__file__).resolve().parent / "worker.py"
 

@@ -29,3 +29,13 @@
 另外，mDeBERTa 这类 NLI 模型对数字差异并不总是敏感（例如“2 次”与“3 次”可能被判成蕴含）。
 示例里的阿根廷事实特意写成“共三次，不是两次”来让数字矛盾更明确；生产语料若涉及数字，
 建议在检索/NLI 之外再加一层数值一致性校验。
+
+## 命令行基准测试示例数据
+
+两个文件都是 5 条的小样本，只用于跑通命令流程，不能据此判断方法的总体效果。
+
+- `detection_demo.jsonl`：`hallullm detect benchmark` 的输入。每行包含 `id`、`prompt`、
+  `response`、`response_label`（`true` 表示回答含幻觉，`false` 表示不含），
+  以及供 selfcheck 类方法使用的 `samples`。
+- `mitigation_qa_demo.jsonl`：`hallullm mitigate benchmark` 的输入。每行包含 `prompt` 和
+  `reference`，内容与 `examples/mitigation/data/heldout_qa.jsonl` 相同。

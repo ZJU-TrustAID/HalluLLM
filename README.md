@@ -1,33 +1,35 @@
-# 幻觉检测与缓解工具包
+# HalluLLM：幻觉检测与缓解工具包
 
-[英文版](README.en.md)
+[English Version](README.en.md)
 
-`hallucination-toolkit` 是开源教材《可信大模型 · 模型篇》第六章 幻觉缓解章节的配套工具包，安装后提供两个 Python 子包和两个命令行入口：
+`HalluLLM` 是开源教材《可信大模型 · 模型篇》第六章 幻觉缓解章节的配套工具包，涵盖幻觉检测和幻觉缓解的多种方法，工具包内的方法将持续更新。
+`HalluLLM` 提供代码调用与在线演示两种功能。
+- **代码调用功能：** 可以通过命令行或 Python 包调用检测与缓解方法，并保存结果报告，适合编写实验脚本或处理多组问题。
+- **在线演示功能：** 包含预设回放与实时模型两种模式，可以在浏览器中选择适于交互演示的方法、调整参数并查看回答与结果，适合观察具体案例中的检测信号和干预过程。
 
-| 功能 | Python API | CLI | 作用 |
-|---|---|---|---|
-| 幻觉检测 | `hallucination.detection.Detector` | `hallucination-detection` | 评估回答的生成置信度、自一致性或证据支持度，不修改回答 |
-| 幻觉缓解 | `hallucination.mitigation.Mitigator` | `hallucination-mitigation` | 在推理时改变生成过程，或通过验证与修订生成新回答 |
+检测包括 MTP、LNTP、词元熵、EigenScore、有效秩等白盒信号，精确匹配、余弦一致性、语义熵、SelfCheck 等黑盒信号，以及 FActScore 风格的证据验证、P(True)、CoVe 检测器和 LLM 评审。缓解包括 DoLa、CAD、CAA、ITI 和 CoVe。各方法的输入、依赖及适用范围见[检测指南](docs/detection.md)和[缓解指南](docs/mitigation.md)。检测分数表示相应信号的风险；缓解也不能保证输出一定正确。
 
-检测包括 MTP、LNTP、词元熵、EigenScore、有效秩等白盒信号，精确匹配、余弦一致性、语义熵、SelfCheck 等黑盒信号，以及 FActScore 风格的证据验证、P(True)、CoVe 检测器和 LLM 评审。缓解包括 DoLa、CAD、CAA、ITI 和 CoVe。各方法的输入、依赖及适用范围见[检测指南](docs/detection.md)和[缓解指南](docs/mitigation.md)。检测分数表示相应信号的风险，**自一致性不等于事实核验**；缓解也不能保证输出一定正确。
+## 工具包安装
 
-## 安装与测试
-
-需要 Python 3.10 或更新版本。克隆仓库并进入幻觉工具包目录，安装全部运行与测试依赖：
+需要 Python 3.10 或更高版本，并预先安装 Conda。以下以 Python 3.11 环境为例，克隆仓库、创建并激活环境后安装全部运行与测试依赖：
 
 ```bash
 git clone https://github.com/ZJU-TrustAID/HalluLLM.git
 cd HalluLLM
+conda create -n hallullm python=3.11 -y
+conda activate hallullm
 python -m pip install -e ".[all]"
 ```
 
-测试命令：
 
-```bash
-python -m pytest tests
-```
+## 代码调用功能
 
-## 快速开始
+安装完成后，可以使用代码调用功能使用 HalluLLM 工具包。提供两种调用方式，包括命令行调用和 Python 包调用：
+
+| 功能 | Python API | CLI | 作用 |
+|---|---|---|---|
+| 幻觉检测 | `hallullm.detection.Detector` | `hallullm detect` | 评估回答的生成置信度、自一致性或证据支持度，不修改回答 |
+| 幻觉缓解 | `hallullm.mitigation.Mitigator` | `hallullm mitigate` | 在推理时改变生成过程，或通过验证与修订生成新回答 |
 
 以下示例调用真实 Hugging Face 模型。首次使用模型标识时会下载权重；也可以将模型标识替换为本地模型目录。
 
@@ -40,9 +42,14 @@ python -m pytest tests
 
 ```bash
 # model：模型名称或本地目录；prompt：输入问题
-hallucination-detection detect --method mtp \
+# 省略 --device 与 --device auto 等价；使用 GPU 可改为 cuda:0
+# --out 为 .json 文件时保存 JSON；省略 --out 时仅在终端打印 Markdown 报告
+hallullm detect \
+  --method mtp \
   --model Qwen/Qwen2.5-1.5B-Instruct \
-  --prompt "请介绍蓝鲸的食性。"
+  --prompt "请介绍蓝鲸的食性。" \
+  --device auto \
+  --out result.json
 ```
 
 #### 幻觉缓解
@@ -50,19 +57,23 @@ hallucination-detection detect --method mtp \
 使用 DoLa 层对比解码生成缓解后的回答：
 
 ```bash
-hallucination-mitigation run --method dola \
+hallullm mitigate \
+  --method dola \
   --model Qwen/Qwen2.5-1.5B-Instruct \
-  --prompt "请介绍蓝鲸的食性。"
+  --prompt "请介绍蓝鲸的食性。" \
+  --device auto \
+  --out result.json
 ```
 
 
 ### Python 接口调用
 
+除了命令行，也可以直接在 Python 程序中调用 HalluLLM 工具包，对应的类为幻觉检测 \texttt{Detector} 和幻觉缓解 \texttt{Mitigator}。
 
 #### 幻觉检测
 
 ```python
-from hallucination.detection import Detector
+from hallullm.detection import Detector
 
 detector = Detector(
     method="mtp",  # MTP 检测方法
@@ -78,7 +89,7 @@ print(report)  # 显示结果摘要
 #### 幻觉缓解
 
 ```python
-from hallucination.mitigation import Mitigator
+from hallullm.mitigation import Mitigator
 
 mitigator = Mitigator(
     method="dola",  # DoLa 缓解方法
@@ -89,13 +100,33 @@ report.save("mitigation_report.json")  # 保存完整 JSON 结果
 print(report)  # 显示结果摘要
 ```
 
-CAD 可以传入 `context`。方法参数、报告格式和验证要求见[缓解指南](docs/mitigation.md)及[缓解验证结果](docs/mitigation-validation.md)。
+方法参数、报告格式和验证要求见[缓解指南](docs/mitigation.md)及[缓解验证结果](docs/mitigation-validation.md)。
 
-**批量评估：** 本工具包还支持在数据集上批量评估检测与缓解效果，输出汇总指标和评估报告，并支持断点续跑。检测使用 `hallucination-detection benchmark`，缓解使用 `hallucination-mitigation benchmark`；数据要求、Python 接口及完整示例见[基准评估指南](docs/benchmark.md)。
+**批量评估：** 本工具包还支持在数据集上批量评估检测与缓解效果，输出汇总指标和评估报告，并支持断点续跑。检测使用 `hallullm detect benchmark`，缓解使用 `hallullm mitigate benchmark`；数据要求、Python 接口及完整示例见[基准评估指南](docs/benchmark.md)。
 
-**分数校准：** 可使用带标注的验证数据拟合检测阈值或概率映射，并在独立数据上评估校准效果。入口为 `hallucination-detection calibrate`；数据要求和完整示例见[校准指南](docs/calibration.md)。
+两种批量命令都使用 `--dataset` 指定数据集、`--checkpoint` 保存可恢复进度、`--out` 指定最终报告。`--out` 为 `.json` 文件时写入 JSON。
+
+**分数校准：** 可使用带标注的验证数据拟合检测阈值或概率映射，并在独立数据上评估校准效果。入口为 `hallullm calibrate`；数据要求和完整示例见[校准指南](docs/calibration.md)。
 
 完整的参数类型、默认值及传参位置见 [Python API 参考](docs/api.md)。方法专属参数、前置条件与示例见[检测方法指南](docs/detection.md#choose-a-method-and-entry-point)和[缓解方法指南](docs/mitigation.md#choose-a-method)。
+
+
+## 在线演示功能
+
+HalluLLM 工具包还提供了在线演示功能，便于读者直观地领会工具包的使用方式和使用效果。
+完成安装后，在工具包目录运行以下命令便可以启动前端在线演示界面。
+
+```bash
+python web_demo/server.py
+```
+
+浏览器打开 <http://127.0.0.1:8765>。在线演示分为两种模式，可在页面中切换：
+
+- **预设模式**：浏览内置教学场景，查看检测与缓解方法的执行过程、结果和可视化，帮助理解方法原理，无需加载模型。
+- **实时模型**：配置并调用真实模型，输入自己的问题，选择检测或缓解方法并调整参数，查看检测结果或比较缓解前后的回答。
+
+两种模式的界面和实时后端设置详见 [web_demo/README.md](web_demo/README.md)。
+
 
 ## 方法一览
 
@@ -109,7 +140,7 @@ CAD 可以传入 `context`。方法参数、报告格式和验证要求见[缓�
 | LNTP（长度归一化词元概率） | 白盒 | `lntp` | [指南](docs/detection.md#lntp) |
 | 词元熵 | 白盒 | `token_entropy` | [指南](docs/detection.md#token-entropy) |
 | EigenScore | 白盒 | `eigenscore` | [指南](docs/detection.md#eigenscore) |
-| 有效秩 | 白盒 | `effective_rank` | [指南](docs/detection.md#effective-rank) |
+| Effective Rank | 白盒 | `effective_rank` | [指南](docs/detection.md#effective-rank) |
 | 精确匹配一致性 | 黑盒 | `exact_match_consistency` | [指南](docs/detection.md#exact-match-consistency) |
 | 余弦一致性 | 黑盒 | `response_cosine_consistency` | [指南](docs/detection.md#cosine-consistency) |
 | 语义熵 | 黑盒 | `response_semantic_entropy` | [指南](docs/detection.md#semantic-entropy) |
@@ -138,24 +169,11 @@ CAD 可以传入 `context`。方法参数、报告格式和验证要求见[缓�
 
 | 路径 | 内容 |
 |---|---|
-| `src/hallucination/detection/` | 检测 API、方法、后端、评估与校准 |
-| `src/hallucination/mitigation/` | 缓解 API、方法、后端与推理引擎 |
+| `src/hallullm/detection/` | 检测 API、方法、后端、评估与校准 |
+| `src/hallullm/mitigation/` | 缓解 API、方法、后端与推理引擎 |
 | `examples/detection/`、`examples/mitigation/` | 方法教程和示例数据 |
 | `configs/`、`docs/` | 配置与详细文档 |
 | `tests/` | 检测、缓解及 Web demo 测试 |
 | `web_demo/` | 独立 Web 演示服务和前端 |
 
-## 启动网页演示
 
-完成上述安装后，在仓库根目录启动：
-
-```bash
-python web_demo/server.py
-```
-
-浏览器打开 <http://127.0.0.1:8765>。网页演示分为两种模式，可在页面中切换：
-
-- **预设模式**：浏览内置教学场景，查看检测与缓解方法的执行过程、结果和可视化，帮助理解方法原理，无需加载模型。
-- **实时模型**：配置并调用真实模型，输入自己的问题，选择检测或缓解方法并调整参数，查看检测结果或比较缓解前后的回答。
-
-两种模式的界面和实时后端设置详见 [web_demo/README.md](web_demo/README.md)。

@@ -2,8 +2,8 @@ import math
 
 import pytest
 
-from hallucination.detection.core.results import DetectionExample
-from hallucination.detection.whitebox.entropy import TokenEntropyScorer
+from hallullm.detection.core.results import DetectionExample
+from hallullm.detection.whitebox.entropy import TokenEntropyScorer
 
 
 def test_token_entropy_normalizes_top_logprobs():

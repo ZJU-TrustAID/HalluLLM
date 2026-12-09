@@ -2,11 +2,11 @@ import math
 
 import pytest
 
-from hallucination.detection.blackbox.selfcheck_bertscore import (
+from hallullm.detection.blackbox.selfcheck_bertscore import (
     SelfCheckBERTScoreScorer,
 )
-from hallucination.detection.blackbox.selfcheck_ngram import SelfCheckNgramScorer
-from hallucination.detection.core.results import DetectionExample
+from hallullm.detection.blackbox.selfcheck_ngram import SelfCheckNgramScorer
+from hallullm.detection.core.results import DetectionExample
 
 
 def test_selfcheck_ngram_assigns_lower_risk_to_seen_text():

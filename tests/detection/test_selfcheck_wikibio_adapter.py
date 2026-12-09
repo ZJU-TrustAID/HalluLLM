@@ -1,4 +1,4 @@
-from hallucination.detection.datasets.adapters.selfcheck_wikibio import _record
+from hallullm.detection.datasets.adapters.selfcheck_wikibio import _record
 
 
 def test_selfcheck_wikibio_adapter_maps_document_fields_to_dataset_record():

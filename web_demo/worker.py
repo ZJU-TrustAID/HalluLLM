@@ -1,4 +1,4 @@
-"""Per-call worker process for the Signal Desk workbench (轻服务架构).
+"""Per-call worker process for the HalluLLM workbench (轻服务架构).
 
 The demo server never holds weights. Each real call is dispatched here in a
 subprocess: load the causal LM → run the requested action → stream NDJSON to
@@ -131,7 +131,7 @@ if str(SRC) not in sys.path:
 
 # HuggingFace 模型下载默认走镜像（已设置 HF_ENDPOINT 时不覆盖）。huggingface_hub 在导入时读取该变量，
 # 所以要赶在下面任何 transformers / huggingface_hub 导入之前。
-from hallucination.model_paths import use_default_hf_endpoint  # noqa: E402
+from hallullm.model_paths import use_default_hf_endpoint  # noqa: E402
 
 use_default_hf_endpoint()
 
@@ -158,41 +158,41 @@ from viz import (  # noqa: E402
     mitigation_viz,
 )
 
-from hallucination.detection.backends.embeddings import (  # noqa: E402
+from hallullm.detection.backends.embeddings import (  # noqa: E402
     SentenceTransformerEmbeddingBackend,
 )
-from hallucination.detection.backends.hf_whitebox import (  # noqa: E402
+from hallullm.detection.backends.hf_whitebox import (  # noqa: E402
     HuggingFaceWhiteBoxBackend,
 )
-from hallucination.detection.backends.nli import BidirectionalNLIBackend  # noqa: E402
-from hallucination.detection.blackbox.exact_match import (  # noqa: E402
+from hallullm.detection.backends.nli import BidirectionalNLIBackend  # noqa: E402
+from hallullm.detection.blackbox.exact_match import (  # noqa: E402
     ExactMatchConsistencyScorer,
 )
-from hallucination.detection.blackbox.response_cosine import (  # noqa: E402
+from hallullm.detection.blackbox.response_cosine import (  # noqa: E402
     ResponseCosineConsistencyScorer,
 )
-from hallucination.detection.blackbox.response_semantic_entropy import (  # noqa: E402
+from hallullm.detection.blackbox.response_semantic_entropy import (  # noqa: E402
     ResponseSemanticEntropyScorer,
 )
-from hallucination.detection.blackbox.selfcheck_bertscore import (  # noqa: E402
+from hallullm.detection.blackbox.selfcheck_bertscore import (  # noqa: E402
     SelfCheckBERTScoreScorer,
 )
-from hallucination.detection.blackbox.selfcheck_ngram import (  # noqa: E402
+from hallullm.detection.blackbox.selfcheck_ngram import (  # noqa: E402
     SelfCheckNgramScorer,
 )
-from hallucination.detection.blackbox.selfcheck_nli import (  # noqa: E402
+from hallullm.detection.blackbox.selfcheck_nli import (  # noqa: E402
     SelfCheckNLIScorer,
 )
-from hallucination.detection.core.results import DetectionExample  # noqa: E402
-from hallucination.detection.utils.text import split_sentences  # noqa: E402
-from hallucination.detection.whitebox.entropy import TokenEntropyScorer  # noqa: E402
-from hallucination.detection.whitebox.p_true import PTrueScorer  # noqa: E402
-from hallucination.detection.whitebox.token_probability import (  # noqa: E402
+from hallullm.detection.core.results import DetectionExample  # noqa: E402
+from hallullm.detection.utils.text import split_sentences  # noqa: E402
+from hallullm.detection.whitebox.entropy import TokenEntropyScorer  # noqa: E402
+from hallullm.detection.whitebox.p_true import PTrueScorer  # noqa: E402
+from hallullm.detection.whitebox.token_probability import (  # noqa: E402
     LNTPScorer,
     MTPScorer,
 )
-from hallucination.mitigation.engine.hf import HFEngine  # noqa: E402
-from hallucination.model_paths import resolve_model_path  # noqa: E402
+from hallullm.mitigation.engine.hf import HFEngine  # noqa: E402
+from hallullm.model_paths import resolve_model_path  # noqa: E402
 
 
 def _resolve_device(device: str | None) -> str:
@@ -449,7 +449,7 @@ def _pooled_generated_hidden(backend: HuggingFaceWhiteBoxBackend, prompt: str,
 
 def _load_evidence_corpus(path: Path) -> list[Any]:
     """Load a small evidence corpus for FActScore from JSON/JSONL/CSV."""
-    from hallucination.detection.core.results import Evidence
+    from hallullm.detection.core.results import Evidence
 
     try:
         suffix = path.suffix.lower()
@@ -858,7 +858,7 @@ def action_detect_whitebox(ctx: WorkerContext, payload: dict[str, Any]) -> dict[
         }
         if method == "eigenscore":
             # 工具包 EigenScoreScorer 在同一份矩阵上的谱汇总量（mean log10(λ + α)），仅供展示
-            from hallucination.detection.whitebox.eigenscore import EigenScoreScorer
+            from hallullm.detection.whitebox.eigenscore import EigenScoreScorer
 
             eigen = EigenScoreScorer().score(DetectionExample(response="", hidden_states=matrix))
             intermediates["eigen_score"] = round(float(eigen.raw["raw_score"]), 4)
@@ -995,7 +995,7 @@ def action_detect_blackbox(ctx: WorkerContext, payload: dict[str, Any]) -> dict[
         result = _aggregate_sentence_results(results)
         _log_sentences(sentences, results)
     elif method == "selfcheck_bertscore":
-        from hallucination.detection.backends.embeddings import (
+        from hallullm.detection.backends.embeddings import (
             BERTScoreSimilarityBackend,
         )
 
@@ -1017,9 +1017,9 @@ def action_detect_blackbox(ctx: WorkerContext, payload: dict[str, Any]) -> dict[
         result = _aggregate_sentence_results(results)
         _log_sentences(sentences, results)
     elif method == "factscore":
-        from hallucination.detection.evidence.factscore import FActScoreScorer
-        from hallucination.detection.evidence.retrieval import LocalCorpusRetriever
-        from hallucination.detection.evidence.verification import NLIEvidenceVerifier
+        from hallullm.detection.evidence.factscore import FActScoreScorer
+        from hallullm.detection.evidence.retrieval import LocalCorpusRetriever
+        from hallullm.detection.evidence.verification import NLIEvidenceVerifier
 
         evidence_path = str(sample_kwargs.pop("evidence_path", "") or "").strip()
         documents = _load_evidence_corpus(
@@ -1041,7 +1041,7 @@ def action_detect_blackbox(ctx: WorkerContext, payload: dict[str, Any]) -> dict[
             "evidence_per_claim": scorer.evidence_per_claim,
         }
     elif method == "llm_judge":
-        from hallucination.detection.judges import LLMJudgeScorer
+        from hallullm.detection.judges import LLMJudgeScorer
 
         judge_source = str(sample_kwargs.pop("judge_model", "") or "").strip()
         if not judge_source:
@@ -1061,7 +1061,7 @@ def action_detect_blackbox(ctx: WorkerContext, payload: dict[str, Any]) -> dict[
             raise RealBackendError(tr("error.judge_parse", error=exc)) from exc
         intermediates = {"samples": None, "raw": {**result.raw, "judge": judge_source}}
     elif method == "cove_detector":
-        from hallucination.detection.blackbox.cove import CoVeScorer
+        from hallullm.detection.blackbox.cove import CoVeScorer
 
         max_questions = int(sample_kwargs.pop("max_questions", 5) or 5)
         scorer = CoVeScorer(
@@ -1093,7 +1093,7 @@ def _iti_grid(probe: str | None) -> dict[str, Any] | None:
     if not probe:
         return None
     try:
-        from hallucination.mitigation.core.artifacts import ITIArtifact
+        from hallullm.mitigation.core.artifacts import ITIArtifact
 
         artifact = ITIArtifact.load(probe)
         layers = int(artifact.model.get("num_layers") or 0)
@@ -1127,7 +1127,7 @@ def _steer_info(probe: str | None) -> dict[str, Any] | None:
     if not probe:
         return None
     try:
-        from hallucination.mitigation.core.artifacts import SteeringArtifact
+        from hallullm.mitigation.core.artifacts import SteeringArtifact
 
         artifact = SteeringArtifact.load(probe)
         return {
@@ -1140,7 +1140,7 @@ def _steer_info(probe: str | None) -> dict[str, Any] | None:
 
 
 def action_mitigate(ctx: WorkerContext, payload: dict[str, Any]) -> dict[str, Any]:
-    from hallucination.mitigation import Mitigator
+    from hallullm.mitigation import Mitigator
 
     method = str(payload.get("method") or "")
     if method not in MITIGATION_METHODS:
@@ -1228,8 +1228,8 @@ def action_fit_iti(ctx: WorkerContext, payload: dict[str, Any]):
     """
     import queue
 
-    from hallucination.mitigation.datasets import convert
-    from hallucination.mitigation.methods.iti import ITIConfig, fit_iti
+    from hallullm.mitigation.datasets import convert
+    from hallullm.mitigation.methods.iti import ITIConfig, fit_iti
 
     dataset_path = str(payload.get("dataset_path") or "").strip()
     probe_path = str(payload.get("probe") or "").strip()

@@ -2,13 +2,13 @@ import math
 
 import pytest
 
-from hallucination.detection import Detector, detect
-from hallucination.detection.backends.demo import (
+from hallullm.detection import Detector, detect
+from hallullm.detection.backends.demo import (
     DemoLLMBackend,
     HashingEmbeddingBackend,
 )
-from hallucination.detection.calibration import CalibrationBundle
-from hallucination.detection.core.results import DetectionExample
+from hallullm.detection.calibration import CalibrationBundle
+from hallullm.detection.core.results import DetectionExample
 
 
 class Tokens:
@@ -44,7 +44,7 @@ def test_model_defaults_to_hf_without_preset(monkeypatch):
         return Tokens()
 
     monkeypatch.setattr(
-        "hallucination.detection.backends.hf_whitebox.HuggingFaceWhiteBoxBackend.from_pretrained",
+        "hallullm.detection.backends.hf_whitebox.HuggingFaceWhiteBoxBackend.from_pretrained",
         create,
     )
     detector = Detector("mtp", "local-model")
@@ -125,7 +125,7 @@ def test_auxiliary_failure_does_not_change_method(monkeypatch):
         raise ImportError("NLI unavailable")
 
     monkeypatch.setattr(
-        "hallucination.detection.backends.nli.BidirectionalNLIBackend", fail
+        "hallullm.detection.backends.nli.BidirectionalNLIBackend", fail
     )
     with pytest.raises(ImportError, match="NLI unavailable"):
         Detector("response_semantic_entropy").detect(

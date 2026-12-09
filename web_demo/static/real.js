@@ -1,4 +1,4 @@
-/* Signal Desk 真后端工作台（对话式）：发送提示词 → 模型回答 → 选方法 → 参数 → 结果卡片
+/* HalluLLM 真后端工作台（对话式）：发送提示词 → 模型回答 → 选方法 → 参数 → 结果卡片
    文案走 lang.js 词典（tab.* / method.* / group.* / param.* / live.*）；语言相关的内容
    （实时预设问题、论文与教材出处）来自内容包 content/{lang}/（ENGLISH_VERSION.md §4）。 */
 "use strict";
@@ -111,6 +111,75 @@ const state = {
   fitting: false,       // ITI probe 拟合进行中
 };
 
+function saveLiveHistory() {
+  const records = state.records.slice(-20);
+  const ids = new Set(records.map((record) => record.id));
+  const questions = new Set(records.map(questionKey));
+  const selected = state.method ? TABS[state.tab].methods[state.method] : null;
+  if (selected) {
+    for (const key of Object.keys(selected.params || {})) {
+      const field = $(`rd-p-${key}`);
+      if (field) paramMemory("params2", state.tab, state.method, { [key]: field.value });
+    }
+    for (const key of Object.keys(selected.fitParams || {})) {
+      const field = $(`rd-fit-${key}`);
+      if (field) paramMemory("fitparams", state.tab, state.method, { [key]: field.value });
+    }
+  }
+  HalluHistory.write("live", {
+    records,
+    resultsByRecord: Object.fromEntries(Object.entries(state.resultsByRecord).filter(([id]) => ids.has(id))),
+    resultsByPrompt: Object.fromEntries(Object.entries(state.resultsByPrompt).filter(([key]) => questions.has(key))),
+    activeResultIdx: Object.fromEntries(Object.entries(state.activeResultIdx).filter(([id]) => ids.has(id))),
+    targetId: ids.has(state.targetId) ? state.targetId : null,
+    view: {
+      tab: state.tab, method: state.method,
+      prompt: $("rd-prompt").value, context: $("rd-context").value,
+      maxTokens: $("rd-max-tokens").value, numSamples: $("rd-num-samples").value,
+      hiddenLayer: $("rd-hidden-layer").value,
+      paramMemory: _paramMemory, modelEntries: _modelEntries,
+    },
+  });
+}
+
+function restoreLiveHistory() {
+  const saved = HalluHistory.read("live");
+  if (!saved || !Array.isArray(saved.records)) return;
+  const records = saved.records.filter((record) => record && typeof record.id === "string"
+    && typeof record.prompt === "string" && typeof record.response === "string").slice(-20);
+  const ids = new Set(records.map((record) => record.id));
+  const questions = new Set(records.map(questionKey));
+  state.records = records;
+  state.resultsByRecord = Object.fromEntries(Object.entries(saved.resultsByRecord || {})
+    .filter(([id, list]) => ids.has(id) && Array.isArray(list)));
+  state.resultsByPrompt = Object.fromEntries(Object.entries(saved.resultsByPrompt || {})
+    .filter(([key, list]) => questions.has(key) && Array.isArray(list)));
+  state.activeResultIdx = saved.activeResultIdx && typeof saved.activeResultIdx === "object"
+    ? saved.activeResultIdx : {};
+  state.targetId = ids.has(saved.targetId) ? saved.targetId : null;
+  state.response = currentTarget()?.response ?? null;
+
+  for (const record of records) {
+    addUserMsg(record.prompt);
+    const bubble = beginAssistantMsg();
+    bubble.innerHTML = `${esc(record.response)}<div class="rd-note">${esc(tf("live.note.tokens", {
+      tokens: record.num_tokens, seconds: record.latency_seconds,
+    }))}</div>`;
+    bindAssistantRecord(bubble, record);
+  }
+
+  const view = saved.view || {};
+  if (Object.hasOwn(TABS, view.tab)) state.tab = view.tab;
+  if (typeof view.method === "string" && Object.hasOwn(TABS[state.tab].methods, view.method)) state.method = view.method;
+  if (view.paramMemory && typeof view.paramMemory === "object") Object.assign(_paramMemory, view.paramMemory);
+  if (view.modelEntries && typeof view.modelEntries === "object") Object.assign(_modelEntries, view.modelEntries);
+  for (const [id, value] of [["rd-prompt", view.prompt], ["rd-context", view.context],
+    ["rd-max-tokens", view.maxTokens], ["rd-num-samples", view.numSamples], ["rd-hidden-layer", view.hiddenLayer]]) {
+    if (typeof value === "string") $(id).value = value;
+  }
+  autosizePrompt();
+}
+
 /* 生成完成：登记问答记录，绑定气泡点选，回到默认「检测最新」 */
 function commitAssistantAnswer(bubble, { prompt, response, num_tokens, latency_seconds,
     generation_key, generation_model, generation_dtype }) {
@@ -122,6 +191,12 @@ function commitAssistantAnswer(bubble, { prompt, response, num_tokens, latency_s
   state.records.push(record);
   state.targetId = null; // 生成新回答后回到默认「检测最新」
   state.response = response;
+  bindAssistantRecord(bubble, record);
+  renderTargetMarks();
+  saveLiveHistory();
+}
+
+function bindAssistantRecord(bubble, record) {
   bubble.dataset.recordId = record.id;
   const row = bubble.closest(".rd-msg-row");
   row.classList.add("rd-targetable");
@@ -130,7 +205,6 @@ function commitAssistantAnswer(bubble, { prompt, response, num_tokens, latency_s
     state.targetId = state.targetId === record.id ? null : record.id; // 再点一次取消，恢复检测最新
     renderTargetMarks();
   });
-  renderTargetMarks();
 }
 
 /* 当前检测/缓解目标：手动选中的回答优先，否则默认最新一条 */
@@ -241,6 +315,7 @@ function renderResultsPanel() {
   const processBody = $("rd-process-body");
   const target = currentTarget();
   const list = target ? resultsForTarget(target) : [];
+  if (list.length && typeof hlRenderAnalysis !== "function") return;
   tabs.innerHTML = "";
   if (!target || !list.length) {
     tabs.hidden = true;
@@ -384,6 +459,7 @@ function showResult(item) {
   else list.push(item);
   state.activeResultIdx[target.id] = resultsForTarget(target).indexOf(item);
   renderResultsPanel();
+  saveLiveHistory();
   requestAnimationFrame(() => {
     $("rd-result-panel").scrollIntoView({ behavior: "smooth", block: "nearest" });
   });
@@ -1058,8 +1134,8 @@ function upgradeStaticDefaults() {
   }
 }
 
-/* 参数值的会话内记忆（不落 localStorage）：同一页面里切换方法/标签再切回来时不丢，
-   但刷新页面或重启服务后一律清空，参数框只显示可选中的灰色默认值。
+/* 参数值的页面内记忆：同一页面里切换方法/标签再切回来时不丢，
+   history.js 将它与工作台视图一起保存，普通刷新后恢复。
    kind 为 params2（运行参数）或 fitparams（拟合参数）；传 values 时按 key 合并写入，
    省略时返回该方法的已记值副本。 */
 const _paramMemory = {};
@@ -1474,6 +1550,7 @@ async function init() {
     }
   });
   initPromptBar();
+  restoreLiveHistory();
   renderMethods();
   renderParams();
   updateSamplingCard();
@@ -1483,6 +1560,14 @@ async function init() {
   await loadContent();
   renderPresetPrompts();
   renderMethods();
+  renderResultsPanel();
+  let historyTimer;
+  const scheduleSave = () => {
+    clearTimeout(historyTimer);
+    historyTimer = setTimeout(saveLiveHistory, 180);
+  };
+  for (const event of ["click", "input", "change"]) document.addEventListener(event, scheduleSave);
+  window.addEventListener("pagehide", () => { clearTimeout(historyTimer); saveLiveHistory(); });
 }
 
 init();

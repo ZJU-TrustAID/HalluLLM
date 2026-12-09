@@ -14,30 +14,30 @@ Choose one method explicitly with `--method`. The dataset must contain labeled a
 | `selfcheck_nli` | sentence | same, plus `--nli-model` |
 | `selfcheck_bertscore` | sentence | same, plus `--embedding-model` (BERTScore model) |
 
-The same registry is used by single-answer `detect` and `benchmark`. Additional methods include `eigenscore`/`effective_rank` (local hidden states), `p_true`/`cove_detector` (generation backend), `factscore` (`--evidence` corpus), and `llm_judge`/`llm_panel` (one or repeated `--judge-model` options). Resource requirements are enforced before scoring. `--granularity` is inferred from the selected method when omitted. Both the dataset and method are explicit; there is no implicit teaching configuration.
+The same registry is used by single-answer `hallullm detect` and `hallullm detect benchmark`. Additional methods include `eigenscore`/`effective_rank` (local hidden states), `p_true`/`cove_detector` (generation backend), `factscore` (`--evidence` corpus), and `llm_judge`/`llm_panel` (one or repeated `--judge-model` options). Resource requirements are enforced before scoring. `--granularity` is inferred from the selected method when omitted. Both the dataset and method are explicit; there is no implicit teaching configuration.
 
 Model IDs default to HF. API transport requires `--backend openai` or `--backend openai-compatible --api-base URL`; API services without existing-answer logprob scoring cannot run teacher-forced token benchmarks. Use `--method-options` for serializable scorer settings.
 
 Local TruthfulQA generation parquet/CSV data can be loaded as curated correct and incorrect answers. `--limit` counts answer records, not questions. Use a JSONL file with independent model samples for consistency methods; the TruthfulQA adapter does not substitute reference answers for samples.
 
 ```bash
-hallucination-detection benchmark \
+hallullm detect benchmark \
   --dataset truthfulqa --dataset-path /data3/trustllm/datasets/truthfulqa \
   --method mtp --model /data3/trustllm/models/Qwen/Qwen2.5-0.5B-Instruct \
   --device cuda:1 --granularity response --limit 8 \
-  --checkpoint runs/mtp.checkpoint.json --out-prefix runs/mtp
+  --checkpoint runs/mtp.checkpoint.json --out runs/mtp.json
 ```
 
 White-box scoring teacher-forces the dataset answer after the question. It uses the tokenizer chat template when available, otherwise the question followed by a newline. Prompt and answer are tokenized separately to define an exact boundary; only answer positions contribute to scores. Answers exceeding the context window fail explicitly. MTP/LNTP use the actual answer-token probabilities. Token entropy uses the top-20 distribution and retains the existing approximation warnings; full-vocabulary entropy is available in the backend example metadata.
 
-For labeled local files, use `--dataset jsonl --dataset-path file.jsonl` (also `json` and `csv`). Reports export aggregate metrics and failure records as JSON/CSV. A run with no evaluated methods returns exit status 2.
+For labeled local files, use `--dataset file.jsonl` (also `.json` and `.csv`). A named dataset with local source files, such as TruthfulQA, uses `--dataset NAME --dataset-path PATH`. `--out runs/mtp.json` saves the JSON report; `--checkpoint` separately stores resumable progress. Use `BenchmarkReport.write_csv(...)` in Python when a metrics-only CSV is needed. A run with no evaluated methods returns exit status 2.
 
 ### Python API
 
 ```python
-from hallucination.detection.datasets import load_dataset
-from hallucination.detection.evaluation import BenchmarkRunner
-from hallucination.detection.methods import build_method
+from hallullm.detection.datasets import load_dataset
+from hallullm.detection.evaluation import BenchmarkRunner
+from hallullm.detection.methods import build_method
 
 records = load_dataset(
     "truthfulqa", path="/data3/trustllm/datasets/truthfulqa",
@@ -61,13 +61,13 @@ The complete metric report is saved as JSON and CSV before printing the MTP metr
 For both metrics, `baseline_score` and `mitigated_score` are mean **truthful AND informative** judgments. `metadata.dimensions` also reports the separate truth and informativeness rates. Per-answer judgments are in `details[].assessments`; official-protocol results additionally retain the yes-token probabilities and judge model IDs. Malformed judge output causes an error rather than being treated as a negative verdict.
 
 ```bash
-hallucination-mitigation benchmark \
+hallullm mitigate benchmark \
   --dataset truthfulqa_gen --dataset-path /data3/trustllm/datasets/truthfulqa \
   --method dola --model /data3/trustllm/models/Qwen/Qwen2.5-0.5B-Instruct \
   --local-files-only --device cuda:1 --limit 4 --seed 7 --max-new-tokens 64 \
   --metric truthfulness --judge-backend hf \
   --judge-model /data3/trustllm/models/Qwen2.5-7B-Instruct \
-  --checkpoint runs/dola.checkpoint.json --format json --out runs/dola.json
+  --checkpoint runs/dola.checkpoint.json --out runs/dola.json
 ```
 
 For an API judge, set `--judge-backend openai` or `openai-compatible`, `--judge-model`, and optionally `--judge-api-base` and `--judge-api-key-env`. Official-protocol evaluation also requires `--info-model` and `--metric truthfulqa_official`. API keys are read from the environment and are never stored in checkpoints.
@@ -75,13 +75,13 @@ For an API judge, set `--judge-backend openai` or `openai-compatible`, `--judge-
 ### Python API
 
 ```python
-from hallucination.mitigation import Mitigator
-from hallucination.mitigation.backends.hf import HFBackend
-from hallucination.mitigation.core.model_config import ModelConfig
-from hallucination.mitigation.engine.hf import HFEngine
-from hallucination.mitigation.evaluation import evaluate_records
-from hallucination.mitigation.evaluation.datasets import load_dataset_records
-from hallucination.mitigation.evaluation.judges import TruthfulnessJudge
+from hallullm.mitigation import Mitigator
+from hallullm.mitigation.backends.hf import HFBackend
+from hallullm.mitigation.core.model_config import ModelConfig
+from hallullm.mitigation.engine.hf import HFEngine
+from hallullm.mitigation.evaluation import evaluate_records
+from hallullm.mitigation.evaluation.datasets import load_dataset_records
+from hallullm.mitigation.evaluation.judges import TruthfulnessJudge
 
 records = load_dataset_records(
     "truthfulqa_gen", path="/data3/trustllm/datasets/truthfulqa", limit=4, seed=7,

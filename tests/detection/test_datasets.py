@@ -2,8 +2,8 @@ import json
 
 import pytest
 
-from hallucination.detection.datasets import list_datasets, load_dataset
-from hallucination.detection.datasets.schema import DatasetRecord
+from hallullm.detection.datasets import list_datasets, load_dataset
+from hallullm.detection.datasets.schema import DatasetRecord
 
 
 def test_loads_packaged_textbook_toy_dataset_offline():

@@ -1,5 +1,5 @@
 // Browser audit: see browser-audit.md for setup and real-model requirements.
-const OUTPUT = process.env.AUDIT_OUTPUT || "/tmp/hallucination-audit";
+const OUTPUT = process.env.AUDIT_OUTPUT || "/tmp/hallullm-audit";
 require("fs").mkdirSync(OUTPUT, { recursive: true });
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "playwright");
 const assert = require("node:assert/strict");
@@ -183,7 +183,7 @@ async function check(name, fn) {
     await p.waitForTimeout(600);
     assert.equal(configs.at(-1).idle_unload_minutes, 15);
     assert.equal(
-      await p.evaluate(() => localStorage.getItem("envcard.hallucination.idle.v1")),
+      await p.evaluate(() => localStorage.getItem("envcard.hallullm.idle.v1")),
       "15",
     );
     await idle.fill("-1");
@@ -416,7 +416,7 @@ async function check(name, fn) {
       await p.locator(".tupd-foot button").nth(1).click();
       assert.equal(
         await p.evaluate(() =>
-          localStorage.getItem("update.ignored.hallucination"),
+          localStorage.getItem("update.ignored.hallullm"),
         ),
         "9.9.9",
       );

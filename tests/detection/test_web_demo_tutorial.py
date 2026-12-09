@@ -151,8 +151,8 @@ def test_dola_replays_real_math() -> None:
 
     import numpy as np
 
-    from hallucination.mitigation.core.sampling import softmax
-    from hallucination.mitigation.methods.dola import (
+    from hallullm.mitigation.core.sampling import softmax
+    from hallullm.mitigation.methods.dola import (
         apc_mask,
         contrast_logits,
         select_premature_layer,

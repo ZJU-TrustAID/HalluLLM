@@ -5,9 +5,9 @@
 先启动独立测试服务，避免把测试模型配置写入使用中的服务：
 
 ```bash
-cd /data3/trustllm/hallucination
-HALLUCINATION_DEMO_PORT=19876 OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 \
-  /data2/zy/anaconda3/envs/hallucination/bin/python web_demo/server.py
+cd /data3/trustllm/HalluLLM
+HALLULLM_DEMO_PORT=19876 OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 \
+  /data2/zy/anaconda3/envs/hallullm/bin/python web_demo/server.py
 ```
 
 另一个终端运行（需要 Playwright 和 Chromium，可使用已有安装）：
@@ -16,7 +16,7 @@ HALLUCINATION_DEMO_PORT=19876 OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 \
 export DEMO_URL=http://127.0.0.1:19876
 export PLAYWRIGHT_MODULE=/tmp/pw/node_modules/playwright
 export CHROMIUM_EXECUTABLE=/tmp/ms-playwright/chromium-1134/chrome-linux/chrome
-export AUDIT_OUTPUT=/tmp/hallucination-audit
+export AUDIT_OUTPUT=/tmp/hallullm-audit
 export DEVICE=cuda:3
 node tests/web_demo/preset.browser.cjs
 node tests/web_demo/controls.browser.cjs
@@ -32,7 +32,7 @@ node tests/web_demo/live.browser.cjs
 ```bash
 NO_PROXY=127.0.0.1,localhost no_proxy=127.0.0.1,localhost \
   OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 \
-  /data2/zy/anaconda3/envs/hallucination/bin/python -m pytest tests -q -rs
+  /data2/zy/anaconda3/envs/hallullm/bin/python -m pytest tests -q -rs
 node tests/web_demo/test_env_card.cjs
 ```
 

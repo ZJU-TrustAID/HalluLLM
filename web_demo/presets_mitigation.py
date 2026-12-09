@@ -23,21 +23,21 @@ from __future__ import annotations
 from typing import Any
 
 import numpy as np
-from content import content
-from lang import tr
-from viz import kv_table, mit_step, text_view
 
-from hallucination.mitigation.backends.callable import CallableBackend
-from hallucination.mitigation.core.contracts import GenerationRequest
-from hallucination.mitigation.core.prompt import build_cad_prompts
-from hallucination.mitigation.core.sampling import softmax
-from hallucination.mitigation.methods.cad import combine_context_logits, distribution_kl
-from hallucination.mitigation.methods.cove import CoVeMethod
-from hallucination.mitigation.methods.dola import (
+from content import content
+from hallullm.mitigation.backends.callable import CallableBackend
+from hallullm.mitigation.core.contracts import GenerationRequest
+from hallullm.mitigation.core.prompt import build_cad_prompts
+from hallullm.mitigation.core.sampling import softmax
+from hallullm.mitigation.methods.cad import combine_context_logits, distribution_kl
+from hallullm.mitigation.methods.cove import CoVeMethod
+from hallullm.mitigation.methods.dola import (
     apc_mask,
     contrast_logits,
     select_premature_layer,
 )
+from lang import tr
+from viz import kv_table, mit_step, text_view
 
 # Scenarios each mitigation method demonstrates (identifiers are language neutral).
 METHOD_SCENARIOS = {

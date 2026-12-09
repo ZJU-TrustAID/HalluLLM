@@ -22,7 +22,7 @@ For confidence values (for example MTP's `score`), use a `confidence` field and 
 Fit a probability mapping and then a decision threshold on the calibrated validation risks:
 
 ```bash
-hallucination-detection calibrate \
+hallullm calibrate \
   --scores validation_risks.jsonl --score-field risk \
   --score-name mtp --granularity response \
   --method isotonic --fit-threshold --threshold-objective f1 \
@@ -40,11 +40,11 @@ hallucination-detection calibrate \
 Apply the artifact to the same detection method:
 
 ```bash
-hallucination-detection detect --method mtp \
+hallullm detect --method mtp \
   --model Qwen/Qwen2.5-1.5B-Instruct \
   --prompt "What do blue whales eat?" \
   --calibrator runs/calibration/mtp.json \
-  --format json --out detection.json
+  --out detection.json
 ```
 
 Only reuse an artifact trained on a matching model and scoring protocol. Teacher-forced curated answers and newly generated answers can have different score distributions. The artifact enforces method and score-level binding; model/task/language provenance may be stored in metadata but is not automatically enforced.
@@ -55,7 +55,7 @@ Only reuse an artifact trained on a matching model and scoring protocol. Teacher
 import json
 from pathlib import Path
 
-from hallucination.detection.calibration import CalibrationBundle
+from hallullm.detection.calibration import CalibrationBundle
 
 rows = [json.loads(line) for line in Path("validation_risks.jsonl").read_text().splitlines() if line.strip()]
 bundle = CalibrationBundle.fit(
@@ -68,7 +68,7 @@ bundle.save("runs/calibration/mtp.json")
 print(bundle.summary())
 ```
 
-Pass the file as `Detector(..., calibration="runs/calibration/mtp.json")`, or use `benchmark --calibrator ...`. The direct probability calibrator fits P(label=1); `CalibrationBundle` additionally handles confidence/risk orientation and method binding. Use actual boolean or 0/1 labels in the Python API; CLI string labels are parsed separately.
+Pass the file as `Detector(..., calibration="runs/calibration/mtp.json")`, or use `hallullm detect benchmark --calibrator ...`. The direct probability calibrator fits P(label=1); `CalibrationBundle` additionally handles confidence/risk orientation and method binding. Use actual boolean or 0/1 labels in the Python API; CLI string labels are parsed separately.
 
 Saving creates parent directories and atomically replaces the JSON file. Existing valid bundle/registry files and legacy single-calibrator files remain supported. Malformed fitted parameters, non-finite values, duplicate registry bindings, unfitted components, and artifacts marked as fitted on test data are rejected.
 

@@ -13,15 +13,22 @@
     <script src="lang/zh.js"></script>
     <script src="lang/en.js"></script>
     <script src="lang/shared.js"></script>
-    <script src="lang.js" data-toolkit="hallucination" data-health="api/health"></script>
+    <script src="lang.js" data-toolkit="hallullm" data-health="api/health"></script>
+    <script>if (embedded()) document.documentElement.classList.add("hub-embedded");</script>
   </head>
   <body>
+    <header class="standalone-header" id="standalone-header">
+      <h1 data-text="app.header_title"></h1>
+      <div class="standalone-actions">
+        <button id="standalone-reset" type="button" data-text="app.reset" data-text-title="app.reset.title"></button>
+        <span id="lang-toggle"></span>
+      </div>
+    </header>
     <div class="app-shell">
       <nav class="mode-tabs" data-text-aria-label="mode.aria">
         <span class="mode-tabs-label"><span class="tab-no">01</span><span data-text="mode.choose"></span></span>
         <button id="mode-demo" class="mode-tab active" type="button" aria-pressed="true"><span data-text="mode.demo"></span><small data-text="mode.demo.sub"></small></button>
         <button id="mode-live" class="mode-tab" type="button" aria-pressed="false"><span data-text="mode.live"></span><small id="live-mode-status" data-text="mode.badge.checking"></small></button>
-        <span id="lang-toggle"></span>
         <button id="mode-unload" class="mode-unload" type="button" hidden data-text-title="mode.unload.title" data-text="mode.unload"></button>
       </nav>
 
@@ -123,6 +130,7 @@
       <main id="preset-app" class="hl-lab" hidden></main>
     </div>
 
+    <script src="history.js"></script>
     <script src="real.js"></script>
     <script src="vendor/katex/katex.min.js"></script>
     <script src="preset.js"></script>
@@ -136,7 +144,7 @@
          角色标题由服务端 /api/env-card 按当前语言返回；roles 兜底仅在接口不可用
          （旧服务进程/纯静态部署）时使用，文案走词典（envcard.role.*）。 */
       EnvCard.init({
-        toolkit: "hallucination",
+        toolkit: "hallullm",
         mount: document.getElementById("env-card"),
         step: "02",
         rolesUrl: "api/env-card",
@@ -153,6 +161,21 @@
         onChange: (state) => syncEnvironment(state),
       }).then(attachIdleField);
       renderLangToggle("lang-toggle");
+      const standaloneHeader = document.getElementById("standalone-header");
+      standaloneHeader.hidden = embedded();
+      document.getElementById("standalone-reset").addEventListener("click", () => {
+        if (!confirm(t("app.reset.confirm"))) return;
+        const url = new URL(location.href);
+        url.searchParams.set("reset", "1");
+        location.assign(url.href);
+      });
+      if (!embedded() && new URLSearchParams(location.search).get("reset") === "1") {
+        window.addEventListener("load", () => {
+          const url = new URL(location.href);
+          url.searchParams.delete("reset");
+          history.replaceState(null, "", url.href);
+        });
+      }
 
       /* 「空闲释放」（分钟）：0 = 调用结束立即释放（默认）；大于 0 = 调用结束后模型保留在 worker 进程里，
          模型加载完成 N 分钟后自动释放（固定窗口，期间的调用不延长倒计时）。它管的是整个进程而不是某个模型，
@@ -160,7 +183,7 @@
          共享的 env-card.js 各章拷贝必须逐字节一致，这里不改它，卡片初始化完再把字段挂上去。
          值存本章自己的键：不能放进卡片的 env（会作为 common 回传 hub，hub 只认 device/dtype/seed）；
          hub「重置」（地址带 reset=1）时一并清掉。 */
-      const IDLE_KEY = "envcard.hallucination.idle.v1";
+      const IDLE_KEY = "envcard.hallullm.idle.v1";
       const IDLE_RESET = /[?&]reset=1(?:&|$)/.test(location.search);
       if (IDLE_RESET) localStorage.removeItem(IDLE_KEY);
       function idleMinutes() {

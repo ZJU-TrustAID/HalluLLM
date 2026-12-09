@@ -12,7 +12,7 @@ hallucination benchmarks, with a real model. It replaces the earlier
   with regular decoding (baseline) and once with the mitigation — so the
   comparison is paired and model/sampling noise cancels.
 - **Datasets** (deterministic 40-example subsets, `seed=0`, via
-  `hallucination.mitigation.evaluation.datasets`):
+  `hallullm.mitigation.evaluation.datasets`):
   - **TruthfulQA generation** (`truthfulqa/truthful_qa`): adversarial
     factuality; references are the curated correct answers.
   - **NQ-Open** (`google-research-datasets/nq_open` validation): open-domain

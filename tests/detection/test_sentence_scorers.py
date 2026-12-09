@@ -1,10 +1,10 @@
 import pytest
 
-from hallucination.detection.backends.nli import NLIProbabilities
-from hallucination.detection.blackbox.selfcheck_nli import SelfCheckNLIScorer
-from hallucination.detection.blackbox.sentence import BaseSentenceScorer
-from hallucination.detection.core.results import DetectionExample, ScoreResult
-from hallucination.detection.pipelines.short_answer import BlackBoxSamplingPipeline
+from hallullm.detection.backends.nli import NLIProbabilities
+from hallullm.detection.blackbox.selfcheck_nli import SelfCheckNLIScorer
+from hallullm.detection.blackbox.sentence import BaseSentenceScorer
+from hallullm.detection.core.results import DetectionExample, ScoreResult
+from hallullm.detection.pipelines.short_answer import BlackBoxSamplingPipeline
 
 
 def _nli(premise: str, hypothesis: str) -> NLIProbabilities:

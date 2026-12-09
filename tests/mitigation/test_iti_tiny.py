@@ -6,8 +6,8 @@ pytest.importorskip("torch")
 pytest.importorskip("transformers")
 pytest.importorskip("sklearn")
 
-from hallucination.mitigation.core.contracts import GenerationRequest
-from hallucination.mitigation.methods.iti import (
+from hallullm.mitigation.core.contracts import GenerationRequest
+from hallullm.mitigation.methods.iti import (
     ITIConfig,
     ITIMethod,
     fit_iti,

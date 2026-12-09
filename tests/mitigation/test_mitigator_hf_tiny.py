@@ -5,7 +5,7 @@ import pytest
 pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
-from hallucination.mitigation import Mitigator
+from hallullm.mitigation import Mitigator
 from mitigation.test_engine_tiny import _build
 
 

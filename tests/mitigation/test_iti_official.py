@@ -6,8 +6,8 @@ pytest.importorskip("torch")
 pytest.importorskip("transformers")
 pytest.importorskip("sklearn")
 
-from hallucination.mitigation.core.errors import ConfigError
-from hallucination.mitigation.methods.iti import ITIConfig, fit_iti
+from hallullm.mitigation.core.errors import ConfigError
+from hallullm.mitigation.methods.iti import ITIConfig, fit_iti
 from mitigation.test_engine_tiny import _build
 
 

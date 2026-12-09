@@ -1,14 +1,14 @@
 import json
 from pathlib import Path
 
-from hallucination.detection.cli import main
+from hallullm.cli import main
 
 
 def test_cli_mtp_uses_generated_token_probabilities(monkeypatch, capsys):
     import math
 
-    from hallucination.detection.backends.hf_whitebox import HuggingFaceWhiteBoxBackend
-    from hallucination.detection.core.results import DetectionExample
+    from hallullm.detection.backends.hf_whitebox import HuggingFaceWhiteBoxBackend
+    from hallullm.detection.core.results import DetectionExample
 
     class Backend:
         def generate_detection_example(self, prompt, **kwargs):
@@ -93,7 +93,7 @@ def test_cli_detect_rejects_malformed_samples(capsys):
 
 
 def test_cli_list_methods_and_datasets(capsys):
-    assert main(["list-methods"]) == 0
+    assert main(["detection-methods"]) == 0
     methods = capsys.readouterr().out
     assert "response_semantic_entropy" in methods
     assert "sentence_semantic_entropy" not in methods
@@ -119,6 +119,33 @@ def test_cli_calibrate_threshold(tmp_path, capsys):
     assert payload["threshold"]["type"] == "threshold"
     assert payload["threshold"]["split"] == "validation"
     assert payload["metadata"]["n"] == 4
+
+
+def test_cli_calibrate_threshold_with_heldout_scores(tmp_path):
+    validation = tmp_path / "validation_risks.jsonl"
+    heldout = tmp_path / "heldout_risks.jsonl"
+    validation.write_text("\n".join(json.dumps(row) for row in (
+        {"risk": 0.1, "label": False},
+        {"risk": 0.3, "label": False},
+        {"risk": 0.7, "label": True},
+        {"risk": 0.9, "label": True},
+    )))
+    heldout.write_text("\n".join(json.dumps(row) for row in (
+        {"risk": 0.2, "label": False, "split": "test"},
+        {"risk": 0.8, "label": True, "split": "test"},
+    )))
+    bundle = tmp_path / "runs" / "mtp-calibration.json"
+    evaluation = tmp_path / "runs" / "mtp-heldout.json"
+    assert main([
+        "calibrate", "--scores", str(validation),
+        "--score-name", "mtp", "--granularity", "response",
+        "--method", "threshold", "--evaluation-scores", str(heldout),
+        "--out", str(bundle), "--evaluation-out", str(evaluation),
+    ]) == 0
+    payload = json.loads(bundle.read_text())
+    assert payload["score_name"] == "mtp"
+    assert payload["granularity"] == "response"
+    assert json.loads(evaluation.read_text())["calibrated_metrics"]["count"] == 2
 
 
 def test_cli_calibrate_parses_string_labels_strictly(tmp_path, capsys):

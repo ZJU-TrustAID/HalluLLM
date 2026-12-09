@@ -4,8 +4,8 @@ from types import SimpleNamespace
 
 import numpy as np
 
-from hallucination.mitigation.core.contracts import GenerationRequest
-from hallucination.mitigation.methods.dola import (
+from hallullm.mitigation.core.contracts import GenerationRequest
+from hallullm.mitigation.methods.dola import (
     DoLaConfig,
     DoLaMethod,
     apc_mask,

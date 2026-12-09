@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from hallucination.mitigation import Mitigator
+from hallullm.mitigation import Mitigator
 
 
 def test_preset_sets_method_and_model() -> None:

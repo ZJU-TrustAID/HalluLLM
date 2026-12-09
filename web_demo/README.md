@@ -1,4 +1,4 @@
-# Signal Desk demo
+# HalluLLM demo
 
 Run the web demo from the package directory:
 
@@ -20,7 +20,7 @@ Open `http://127.0.0.1:8765`.
 - **02 实时模型**（在线）：下方六卡片的真后端工作台——与真实模型对话并运行
   检测 / 缓解；「实时模型」按钮小字每 5 秒轮询 `GET /api/real/status` 标示服务状态。
 
-当前状态：**双模式已接通**。默认停在「预设回放」，页面主体是教材第六章幻觉 Demo
+当前状态：**双模式已接通**。首次打开或重置后停在「预设回放」，普通刷新会恢复上次模式。页面主体是教材第六章幻觉 Demo
 的原生 JS 移植面板（`static/preset.js` + `static/preset.css`；预设答案与可视化
 取自内容包 `static/content/{zh,en}/demo.json`，由 `scripts/build_demo_data.py`
 用本工具包的真实 scorer 在 `catalog.json` / `scenarios.json` / `fixtures.json`
@@ -29,6 +29,10 @@ Open `http://127.0.0.1:8765`.
 （详见规则 10）。`static/tutorial.js`（旧预设前端，
 MarkSec 式三页布局）与 `GET /api/catalog`、`POST /api/method` 离线接口保留可用，
 但不再挂载。
+
+普通刷新会从浏览器本地存储恢复两种模式最近 20 条已完成的问答及结果，
+并恢复模式、方法和输入草稿；正在执行的请求不会自动重提。hub 顶栏或独立页顶部的
+「重置」通过 `?reset=1` 清除本章工作台历史，再加载初始页面。
 
 界面有中、英两个版本：文案在 `static/lang/` 的词典里，
 教学内容在 `static/content/{zh,en}/`，两种语言共用同一套代码；嵌入 hub 时跟随 hub
@@ -243,7 +247,7 @@ MarkSec 式三页布局）与 `GET /api/catalog`、`POST /api/method` 离线接�
       被释放，下一次调用重新加载。`status` 新增 `idle_unload_minutes` / `unload_at` /
       `worker_pid`，常驻时 `loaded` 为真；`POST api/real/config` 接收
       `idle_unload_minutes`，改小后若新时长已过则立即释放，改回 0 时立即释放。
-      该值存浏览器本章本地键 `envcard.hallucination.idle.v1`（hub「重置」时清空），
+      该值存浏览器本章本地键 `envcard.hallullm.idle.v1`（hub「重置」时清空），
       不进入回传 hub 的 `common`（hub 只接受 device / dtype / seed）。
 12. **运行阶段提示（等结果时说明后端在做什么）**：每次真实调用冷加载的那段时间，
     回答气泡（流式生成时）或日志框末尾的临时行（抽样 / 检测 / 缓解时）
@@ -304,7 +308,7 @@ MarkSec 式三页布局）与 `GET /api/catalog`、`POST /api/method` 离线接�
       按输入过滤、键盘可导航）；设备下拉多卡时显示每卡空闲显存；
     - **辅助模型输入框始终可编辑**：使用流程是先「校验模型」、再生成回答、最后才
       选方法，卡片不按当前方法锁定角色（白盒方法用不到 NLI 也不锁）；
-    - 卡片状态经 `hub.env.hallucination.v1` + postMessage 回传 hub，
+    - 卡片状态经 `hub.env.hallullm.v1` + postMessage 回传 hub，
       嵌入态修改会同步到 hub 的服务启动 / 一键 YAML 参数。
 
 14. **预设面板与实时面板视觉统一**：预设回放面板（`preset.css`）的框体底色改为与

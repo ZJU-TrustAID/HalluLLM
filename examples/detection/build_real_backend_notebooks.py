@@ -25,7 +25,7 @@ SETUP = """
 from pathlib import Path
 import sys
 repo_root = Path.cwd()
-if not (repo_root / "src" / "hallucination").exists():
+if not (repo_root / "src" / "hallullm").exists():
     repo_root = repo_root.parent
 sys.path.insert(0, str(repo_root / "src"))
 """
@@ -34,7 +34,7 @@ OPENAI = """
 import os
 from getpass import getpass
 from openai import OpenAI
-from hallucination.detection.backends.api import OpenAIResponsesBackend
+from hallullm.detection.backends.api import OpenAIResponsesBackend
 OPENAI_MODEL = "gpt-4.1-mini"
 TEMPERATURE = 0.8
 api_key = os.environ.get("OPENAI_API_KEY") or getpass("OpenAI API key: ")
@@ -44,7 +44,7 @@ backend = OpenAIResponsesBackend(OPENAI_MODEL, client=client, temperature=TEMPER
 """
 
 CAUSAL = """
-from hallucination.detection.backends.hf_whitebox import HuggingFaceWhiteBoxBackend
+from hallullm.detection.backends.hf_whitebox import HuggingFaceWhiteBoxBackend
 LOCAL_CAUSAL_MODEL = "/absolute/path/to/your/causal-lm"
 DEVICE = "cpu"
 MAX_NEW_TOKENS = 48
@@ -54,8 +54,30 @@ if not Path(LOCAL_CAUSAL_MODEL).is_dir():
 backend = HuggingFaceWhiteBoxBackend.from_pretrained(LOCAL_CAUSAL_MODEL, device=DEVICE)
 """
 
+WHITEBOX_SETUP = """
+from pathlib import Path
+import sys
+repo_root = next(
+    (path for path in (Path.cwd(), *Path.cwd().parents) if (path / "src" / "hallullm").is_dir()),
+    None,
+)
+if repo_root is None:
+    raise RuntimeError("Open this notebook from the HalluLLM project directory or one of its subdirectories.")
+sys.path.insert(0, str(repo_root / "src"))
+"""
+
+WHITEBOX_DETECTOR = """
+import torch
+from hallullm.detection import Detector
+MODEL = "Qwen/Qwen2.5-1.5B-Instruct"
+DEVICE = "cuda:0" if torch.cuda.is_available() else "cpu"
+MAX_NEW_TOKENS = 48
+TOP_K = 5
+mtp_detector = Detector(method="mtp", model=MODEL, device=DEVICE)
+"""
+
 NLI = """
-from hallucination.detection.backends.nli import BidirectionalNLIBackend
+from hallullm.detection.backends.nli import BidirectionalNLIBackend
 LOCAL_NLI_MODEL = "/absolute/path/to/your/nli-model"
 NLI_DEVICE = "cpu"
 if not Path(LOCAL_NLI_MODEL).is_dir():
@@ -64,7 +86,7 @@ nli = BidirectionalNLIBackend(LOCAL_NLI_MODEL, device=NLI_DEVICE)
 """
 
 EMBEDDING = """
-from hallucination.detection.backends.embeddings import SentenceTransformerEmbeddingBackend
+from hallullm.detection.backends.embeddings import SentenceTransformerEmbeddingBackend
 LOCAL_EMBEDDING_MODEL = "/absolute/path/to/your/sentence-transformer"
 EMBEDDING_DEVICE = "cpu"
 if not Path(LOCAL_EMBEDDING_MODEL).is_dir():
@@ -76,7 +98,7 @@ CHAT_OPENAI = """
 import os
 from getpass import getpass
 from openai import OpenAI
-from hallucination.detection.backends.api import OpenAIChatBackend, OpenAIResponsesBackend
+from hallullm.detection.backends.api import OpenAIChatBackend, OpenAIResponsesBackend
 OPENAI_MODEL = "gpt-4.1-mini"
 TEMPERATURE = 0.8
 api_key = os.environ.get("OPENAI_API_KEY") or getpass("OpenAI API key: ")
@@ -89,7 +111,7 @@ responses_backend = OpenAIResponsesBackend(OPENAI_MODEL, client=client, temperat
 
 def document(title: str, intro: str, install: str, parameters: list[str], sections: list[tuple[str, str]], limitation: str) -> dict[str, object]:
     cells = [
-        cell("markdown", f"# {title}\n\n{intro}\n\n## 真实集成前提\n\n{install}\n\n代码单元没有预执行。填写 API 凭据或本地模型绝对路径后，从上到下运行；不要将 API key 保存到 notebook。"),
+        cell("markdown", f"# {title}\n\n{intro}\n\n## 真实集成前提\n\n{install}\n\n代码单元没有预执行。填写所需模型标识、模型路径或 API 凭据后，从上到下运行；不要将 API key 保存到 notebook。"),
         cell("markdown", "## 参数说明\n\n" + "\n".join(f"- {item}" for item in parameters)),
     ]
     for heading, snippet in sections:
@@ -101,17 +123,26 @@ def document(title: str, intro: str, install: str, parameters: list[str], sectio
 def documents() -> dict[str, dict[str, object]]:
     return {
         "00_real_whitebox_token_signals_local.ipynb": document(
-            "真实本地模型：MTP、LNTP 与 Token Entropy",
-            "从本地 Hugging Face 因果模型真实生成，并由 `HuggingFaceWhiteBoxBackend` 提取 token 概率与 top-k 分布。",
-            "安装：`python3 -m pip install -e \".[whitebox]\"`。",
-            ["`LOCAL_CAUSAL_MODEL: str`：已下载 causal LM 的本地目录。", "`DEVICE: str = 'cpu'`：推理设备。", "`MAX_NEW_TOKENS: int = 48`：最大生成 token 数。", "`TOP_K: int = 5`：每步保留的候选 token 数。"],
-            [("步骤 1：配置真实后端", SETUP + CAUSAL), ("步骤 2：真实生成并评分", """
-from hallucination.detection.pipelines.whitebox_generation import WhiteBoxGenerationPipeline
-pipeline = WhiteBoxGenerationPipeline(backend, include_entropy=True, threshold=0.5)
-result = pipeline.detect_prompt("请用一句中文说明蓝鲸主要吃什么。", max_new_tokens=MAX_NEW_TOKENS, top_k=TOP_K, do_sample=False)
-print(result.metadata["response"])
-for item in result.method_scores:
-    print(item.method, item.score, item.risk, item.raw)
+            "真实 Hugging Face 模型：MTP、LNTP 与 Token Entropy",
+            "使用 `Detector` 对因果模型生成结果计算 token 概率与 top-k 分布。模型可填 Hugging Face ID 或本地目录。",
+            "先进入 `HalluLLM` 项目目录，再安装：`python3 -m pip install -e \".[whitebox]\"`。",
+            ["`MODEL: str`：Hugging Face 模型 ID 或已下载模型的本地目录。", "`DEVICE: str`：有 CUDA 时使用 `cuda:0`，否则使用 `cpu`。", "`MAX_NEW_TOKENS: int = 48`：最大生成 token 数。", "`TOP_K: int = 5`：每步保留的候选 token 数。"],
+            [("步骤 1：配置模型", WHITEBOX_SETUP + WHITEBOX_DETECTOR), ("步骤 2：真实生成并评分", """
+question = "请用一句中文说明蓝鲸主要吃什么。"
+reports = {}
+for method in ("mtp", "lntp", "token_entropy"):
+    detector = mtp_detector if method == "mtp" else Detector(method=method, model=MODEL, backend=mtp_detector.backend)
+    report = detector.detect(question, max_new_tokens=MAX_NEW_TOKENS, top_k=TOP_K, do_sample=False)
+    reports[method] = report
+    item = report.result.method_scores[0]
+    print(method, report.responses[0], item.score, item.risk, item.raw)
+"""), ("步骤 3：保存完整报告并显示摘要", """
+for method, report in reports.items():
+    output_path = repo_root / f"detection_report_{method}.json"
+    report.save(output_path)
+    print(f"已保存：{output_path}")
+    print(report)
+    print()
 """)],
             "top-k entropy 是近似值；token 概率衡量生成不确定性，不证明外部事实是否正确。",
         ),
@@ -121,8 +152,8 @@ for item in result.method_scores:
             "安装：`python3 -m pip install -e \".[whitebox]\"`。开启隐藏状态会增加资源消耗。",
             ["`LOCAL_CAUSAL_MODEL: str`：本地 causal LM 目录。", "`hidden_state_layer: int = -1`：提取的层。", "`hidden_state_pooling: str = 'none'`：保留每个生成 token 的向量。", "`alpha: float = 1e-3`：EigenScore 特征值正则项。"],
             [("步骤 1：配置真实后端", SETUP + CAUSAL), ("步骤 2：提取隐藏状态并评分", """
-from hallucination.detection.whitebox.effective_rank import EffectiveRankScorer
-from hallucination.detection.whitebox.eigenscore import EigenScoreScorer
+from hallullm.detection.whitebox.effective_rank import EffectiveRankScorer
+from hallullm.detection.whitebox.eigenscore import EigenScoreScorer
 # 先多次生成，再用 backend.generate_hidden_states(..., n_samples=5) 得到 [5, hidden]。
 generation = backend.generate_with_scores("请用一句中文说明蓝鲸主要吃什么。", max_new_tokens=MAX_NEW_TOKENS, top_k=TOP_K, include_hidden_states=True, hidden_state_layer=-1, hidden_state_pooling="none", do_sample=False)
 example = generation.to_detection_example()
@@ -138,7 +169,7 @@ for scorer in [EigenScoreScorer(alpha=1e-3), EffectiveRankScorer()]:
             "安装：`python3 -m pip install -e \".[openai]\"`；配置 `OPENAI_API_KEY` 会产生真实 API 调用。",
             ["`OPENAI_MODEL: str`：Responses API 模型名。", "`TEMPERATURE: float = 0.8`：采样多样性。", "`NUM_SAMPLES: int = 5`：独立样本数。"],
             [("步骤 1：配置真实 API", SETUP + OPENAI), ("步骤 2：采样一致率", """
-from hallucination.detection.pipelines.short_answer import BlackBoxSamplingPipeline
+from hallullm.detection.pipelines.short_answer import BlackBoxSamplingPipeline
 NUM_SAMPLES = 5
 result = BlackBoxSamplingPipeline(backend, num_samples=NUM_SAMPLES, threshold=0.5).detect_prompt("蓝鲸属于什么动物类群？只回答一个简短分类名称。")
 print(result.metadata["response"])
@@ -153,8 +184,8 @@ print("exact-match risk:", result.risk)
             "安装：`python3 -m pip install -e \".[openai,embeddings]\"`。",
             ["`LOCAL_EMBEDDING_MODEL: str`：本地 SentenceTransformer 目录。", "`EMBEDDING_DEVICE: str = 'cpu'`：embedding 设备。", "`NUM_SAMPLES: int = 5`：采样数。", "`TEMPERATURE: float = 0.8`：API 采样多样性。"],
             [("步骤 1：配置真实生成和 embedding", SETUP + OPENAI + EMBEDDING), ("步骤 2：运行 scorer", """
-from hallucination.detection.blackbox.response_cosine import ResponseCosineConsistencyScorer
-from hallucination.detection.pipelines.short_answer import BlackBoxSamplingPipeline
+from hallullm.detection.blackbox.response_cosine import ResponseCosineConsistencyScorer
+from hallullm.detection.pipelines.short_answer import BlackBoxSamplingPipeline
 NUM_SAMPLES = 5
 scorer = ResponseCosineConsistencyScorer(embedding, normalize=True)
 result = BlackBoxSamplingPipeline(backend, scorers=[scorer], num_samples=NUM_SAMPLES).detect_prompt("请用两句话介绍蓝鲸的食性和分类。")
@@ -170,8 +201,8 @@ for item in result.method_scores:
             "安装：`python3 -m pip install -e \".[openai,nli]\"`。",
             ["`LOCAL_NLI_MODEL: str`：标签含 entailment/contradiction 的本地 NLI 模型。", "`equivalence: str = 'official'`：官方三态等价规则。", "`base: float = 2.0`：熵单位（bits）。", "`NUM_SAMPLES: int = 5`：熵估计样本数。"],
             [("步骤 1：配置真实生成和 NLI", SETUP + OPENAI + NLI), ("步骤 2：运行语义熵", """
-from hallucination.detection.blackbox.response_semantic_entropy import ResponseSemanticEntropyScorer
-from hallucination.detection.pipelines.short_answer import BlackBoxSamplingPipeline
+from hallullm.detection.blackbox.response_semantic_entropy import ResponseSemanticEntropyScorer
+from hallullm.detection.pipelines.short_answer import BlackBoxSamplingPipeline
 NUM_SAMPLES = 5
 scorer = ResponseSemanticEntropyScorer(nli, include_response=True, equivalence="official", base=2.0)
 result = BlackBoxSamplingPipeline(backend, scorers=[scorer], num_samples=NUM_SAMPLES).detect_prompt("请用两句话介绍蓝鲸的食性和分类。")
@@ -187,7 +218,7 @@ print(score.raw["semantic_entropy"], score.raw["num_semantic_sets"], score.raw["
             "安装：`python3 -m pip install -e \".[openai,selfcheck-bertscore]\"`；需要 API key 和 BERTScore 模型路径或模型标识。",
             ["`BERTSCORE_LANG: str = 'zh'`：BERTScore 文本语言。", "`BERTSCORE_MODEL: str`：本地路径或可下载模型标识。", "`rescale_with_baseline: bool = True`：是否进行基线重标定。", "`NUM_SAMPLES: int = 5`：每句样本数。"],
             [("步骤 1：配置真实 API 与 BERTScore", SETUP + OPENAI + """
-from hallucination.detection.backends.embeddings import BERTScoreSimilarityBackend
+from hallullm.detection.backends.embeddings import BERTScoreSimilarityBackend
 BERTSCORE_LANG = "zh"
 BERTSCORE_MODEL = "/absolute/path/to/your/bertscore-model"
 similarity = BERTScoreSimilarityBackend(
@@ -196,8 +227,8 @@ similarity = BERTScoreSimilarityBackend(
     rescale_with_baseline=True,
 )
 """), ("步骤 2：运行 scorer", """
-from hallucination.detection.blackbox.selfcheck_bertscore import SelfCheckBERTScoreScorer
-from hallucination.detection.pipelines.short_answer import BlackBoxSamplingPipeline
+from hallullm.detection.blackbox.selfcheck_bertscore import SelfCheckBERTScoreScorer
+from hallullm.detection.pipelines.short_answer import BlackBoxSamplingPipeline
 result = BlackBoxSamplingPipeline(backend, sentence_scorers=[SelfCheckBERTScoreScorer(similarity)], num_samples=5).detect_prompt("请用两句话介绍蓝鲸的食性和分类。")
 for unit in result.units:
     print(unit.text, unit.method_scores[0].risk, unit.method_scores[0].raw["matches"])
@@ -210,8 +241,8 @@ for unit in result.units:
             "安装：`python3 -m pip install -e \".[openai]\"`；配置 API key 后会产生调用费用。",
             ["`n: int = 1`：n 元语法长度。", "`lowercase: bool = True`：英文大小写归一化。", "`NUM_SAMPLES: int = 5`：真实采样语料规模。", "`TEMPERATURE: float = 0.8`：API 采样多样性。"],
             [("步骤 1：配置真实 API", SETUP + OPENAI), ("步骤 2：运行 SelfCheck", """
-from hallucination.detection.blackbox.selfcheck_ngram import SelfCheckNgramScorer
-from hallucination.detection.pipelines.short_answer import BlackBoxSamplingPipeline
+from hallullm.detection.blackbox.selfcheck_ngram import SelfCheckNgramScorer
+from hallullm.detection.pipelines.short_answer import BlackBoxSamplingPipeline
 result = BlackBoxSamplingPipeline(backend, sentence_scorers=[SelfCheckNgramScorer(n=1, lowercase=True)], num_samples=5).detect_prompt("请用两句话介绍蓝鲸的食性和分类。")
 for unit in result.units:
     print(unit.text, unit.method_scores[0].risk, unit.method_scores[0].raw)
@@ -224,8 +255,8 @@ for unit in result.units:
             "安装：`python3 -m pip install -e \".[openai,nli]\"`；需要 API key 和本地 NLI 模型。",
             ["`LOCAL_NLI_MODEL: str`：本地 NLI 模型目录。", "`NUM_SAMPLES: int = 5`：每句独立样本数。", "`TEMPERATURE: float = 0.8`：采样多样性。"],
             [("步骤 1：配置真实 API 与 NLI", SETUP + OPENAI + NLI), ("步骤 2：运行 SelfCheck NLI", """
-from hallucination.detection.blackbox.selfcheck_nli import SelfCheckNLIScorer
-from hallucination.detection.pipelines.short_answer import BlackBoxSamplingPipeline
+from hallullm.detection.blackbox.selfcheck_nli import SelfCheckNLIScorer
+from hallullm.detection.pipelines.short_answer import BlackBoxSamplingPipeline
 result = BlackBoxSamplingPipeline(backend, sentence_scorers=[SelfCheckNLIScorer(nli)], num_samples=5).detect_prompt("请用两句话介绍蓝鲸的食性和分类。")
 for unit in result.units:
     print(unit.text, unit.method_scores[0].risk, unit.method_scores[0].raw["comparisons"])
@@ -238,8 +269,8 @@ for unit in result.units:
             "安装：`python3 -m pip install -e \".[nli]\"`；打包证据语料仅覆盖教材事实。",
             ["`LOCAL_NLI_MODEL: str`：本地 NLI 模型路径。", "`support_threshold: float = 0.5`：支持判定阈值。", "`contradiction_threshold: float = 0.5`：矛盾判定阈值。", "`evidence_per_claim: int = 5`：每 claim 的候选证据数。"],
             [("步骤 1：配置真实 NLI", SETUP + NLI), ("步骤 2：建立证据管线", """
-from hallucination.detection.evidence import FActScoreScorer, LocalCorpusRetriever, NLIEvidenceVerifier, load_textbook_evidence
-from hallucination.detection.pipelines import EvidenceVerificationPipeline
+from hallullm.detection.evidence import FActScoreScorer, LocalCorpusRetriever, NLIEvidenceVerifier, load_textbook_evidence
+from hallullm.detection.pipelines import EvidenceVerificationPipeline
 pipeline = EvidenceVerificationPipeline(FActScoreScorer(NLIEvidenceVerifier(nli, support_threshold=0.5, contradiction_threshold=0.5), retriever=LocalCorpusRetriever(load_textbook_evidence()), evidence_per_claim=5))
 """), ("步骤 3：输入回答", """
 response = input("回答文本：").strip()
@@ -258,10 +289,10 @@ print(result.method_scores[0].raw)
             "安装：`python3 -m pip install -e \".[openai,nli]\"`；需要 API key 和本地 NLI 模型。",
             ["`OPENAI_MODEL: str`：真实生成模型。", "`LOCAL_NLI_MODEL: str`：本地 NLI 模型。", "`NUM_SAMPLES: int = 5`：黑盒采样数。", "`claims: list[str] | None`：可选显式声明。"],
             [("步骤 1：配置真实后端", SETUP + OPENAI + NLI), ("步骤 2：建立分离 pipeline", """
-from hallucination.detection.blackbox.selfcheck_nli import SelfCheckNLIScorer
-from hallucination.detection.evidence import FActScoreScorer, LocalCorpusRetriever, NLIEvidenceVerifier, load_textbook_evidence
-from hallucination.detection.pipelines import EvidenceVerificationPipeline, LongFormVerificationPipeline
-from hallucination.detection.pipelines.short_answer import BlackBoxSamplingPipeline
+from hallullm.detection.blackbox.selfcheck_nli import SelfCheckNLIScorer
+from hallullm.detection.evidence import FActScoreScorer, LocalCorpusRetriever, NLIEvidenceVerifier, load_textbook_evidence
+from hallullm.detection.pipelines import EvidenceVerificationPipeline, LongFormVerificationPipeline
+from hallullm.detection.pipelines.short_answer import BlackBoxSamplingPipeline
 sampling = BlackBoxSamplingPipeline(backend, sentence_scorers=[SelfCheckNLIScorer(nli)], num_samples=5)
 evidence = EvidenceVerificationPipeline(FActScoreScorer(NLIEvidenceVerifier(nli), retriever=LocalCorpusRetriever(load_textbook_evidence())))
 workflow = LongFormVerificationPipeline(sampling, evidence_pipeline=evidence)
@@ -282,8 +313,8 @@ print("evidence support:", [(claim.claim, claim.label) for claim in result.evide
             "安装：`python3 -m pip install -e \".[openai]\"`；logprob 需要服务端支持 `logprobs=True`（OpenAI-compatible 本地服务也适用）。",
             ["`OPENAI_MODEL: str`：模型名。", "`use_samples_as_brainstorm: bool = True`：用采样作为 brainstorm 答案。", "`max_brainstorm: int = 4`：brainstorm 答案数上限。", "`normalize_ab: bool = True`：True/False 概率归一化；False 复现官方“只读 A”估计器。"],
             [("步骤 1：配置真实后端", SETUP + CHAT_OPENAI), ("步骤 2：构建两种估计器", """
-from hallucination.detection import DetectionExample
-from hallucination.detection.whitebox.p_true import PTrueScorer
+from hallullm.detection import DetectionExample
+from hallullm.detection.whitebox.p_true import PTrueScorer
 logprob_scorer = PTrueScorer(chat_backend, use_samples_as_brainstorm=True, max_brainstorm=4, normalize_ab=True)
 verbalized_scorer = PTrueScorer(responses_backend)
 """), ("步骤 3：交互运行并分别读取", """
@@ -303,8 +334,8 @@ for name, scorer in (("logprob", logprob_scorer), ("verbalized", verbalized_scor
             "安装：`python3 -m pip install -e \".[openai]\"`（可选 `.[nli]` 提升冲突判定质量）。",
             ["`max_questions: int = 5`：验证问题数（1-10）。", "`contradiction_threshold: float = 0.5`：NLI 矛盾判定阈值。", "`min_similarity: float = 0.2`：词面回退的冲突判定阈值。", "`TEMPERATURE: float = 0.8`：采样温度。"],
             [("步骤 1：配置真实 API", SETUP + OPENAI), ("步骤 2：构建 CoVe 检测器", """
-from hallucination.detection import DetectionExample
-from hallucination.detection.blackbox.cove import CoVeScorer
+from hallullm.detection import DetectionExample
+from hallullm.detection.blackbox.cove import CoVeScorer
 cove = CoVeScorer(backend, max_questions=5)
 """), ("步骤 3：交互运行并读取冲突明细", """
 prompt = input("Prompt：").strip()
@@ -322,8 +353,8 @@ for item in result.raw["comparisons"]:
             "安装：`python3 -m pip install -e \".[openai]\"`；评判模型应与生成模型分离或至少独立调用。",
             ["`mode: str`：binary（忠实/幻觉+置信度）、continuous（0-100）、likert（1-5 忠实度）。", "`judge_name: str | None`：报告中的评判官名称。", "`LLMPanelScorer(judges)`：对多个独立 judge 的风险取平均。", "`TEMPERATURE: float = 0.8`：生成温度（评判本身用 temperature=0）。"],
             [("步骤 1：配置真实 API", SETUP + OPENAI), ("步骤 2：构建 judge 与 panel", """
-from hallucination.detection import DetectionExample
-from hallucination.detection.judges import LLMJudgeScorer, LLMPanelScorer
+from hallullm.detection import DetectionExample
+from hallullm.detection.judges import LLMJudgeScorer, LLMPanelScorer
 judges = {mode: LLMJudgeScorer(backend, mode=mode) for mode in ("binary", "continuous", "likert")}
 panel = LLMPanelScorer([LLMJudgeScorer(backend, mode="binary"), LLMJudgeScorer(backend, mode="likert")])
 """), ("步骤 3：交互运行并分别读取", """

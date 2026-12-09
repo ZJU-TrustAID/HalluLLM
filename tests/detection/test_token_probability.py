@@ -1,7 +1,7 @@
 import math
 
-from hallucination.detection.core.results import DetectionExample
-from hallucination.detection.whitebox.token_probability import LNTPScorer, MTPScorer
+from hallullm.detection.core.results import DetectionExample
+from hallullm.detection.whitebox.token_probability import LNTPScorer, MTPScorer
 
 
 def test_mtp_uses_minimum_probability():

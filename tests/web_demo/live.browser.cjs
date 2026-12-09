@@ -1,5 +1,5 @@
 // Browser audit: see browser-audit.md for setup and real-model requirements.
-const OUTPUT = process.env.AUDIT_OUTPUT || "/tmp/hallucination-audit";
+const OUTPUT = process.env.AUDIT_OUTPUT || "/tmp/hallullm-audit";
 require("fs").mkdirSync(OUTPUT, { recursive: true });
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "playwright");
 const assert = require("node:assert/strict");
@@ -41,7 +41,7 @@ async function check(name, fn) {
     ({ model, embedding, nli, device }) => {
       localStorage.setItem("update.test.remote", "1.0.2");
       localStorage.setItem(
-        "envcard.hallucination.v1",
+        "envcard.hallullm.v1",
         JSON.stringify({
           env: { device, dtype: "float32", seed: 42 },
           roles: {

@@ -119,7 +119,7 @@ def test_local_path_skips_the_locating_step(make_snapshot, capsys) -> None:
 def test_download_reports_locating_downloaded_then_loading(models_root, make_snapshot, monkeypatch, capsys) -> None:
     import huggingface_hub
 
-    from hallucination import model_paths
+    from hallullm import model_paths
 
     def download(*, repo_id: str, revision: str, local_dir: str) -> str:
         return str(make_snapshot("org/model"))
@@ -162,7 +162,7 @@ def test_download_progress_is_reported_with_human_readable_sizes(models_root, ma
 
     import huggingface_hub
 
-    from hallucination import model_paths
+    from hallullm import model_paths
 
     def download(*, repo_id: str, revision: str, local_dir: str) -> str:
         time.sleep(1.6)  # 下载持续一会儿，中途进度才有机会发出
@@ -216,7 +216,7 @@ def test_download_with_no_data_after_twenty_seconds_says_so(models_root, make_sn
 
 
 def test_hf_mirror_is_the_default_endpoint(monkeypatch) -> None:
-    import hallucination.model_paths as model_paths
+    import hallullm.model_paths as model_paths
 
     # 只在用户没有自己设置 HF_ENDPOINT 时生效；空值等于没设
     monkeypatch.delenv("HF_ENDPOINT", raising=False)
@@ -241,7 +241,7 @@ def test_hub_adapter_sets_the_mirror_before_huggingface_hub_is_imported(tmp_path
         "import os, sys\n"
         f"sys.path.insert(0, {str(web_demo.parent / 'src')!r})\n"
         "os.environ.pop('HF_ENDPOINT', None)\n"
-        "import hallucination.hub_adapter\n"
+        "import hallullm.hub_adapter\n"
         "assert os.environ['HF_ENDPOINT'] == 'https://hf-mirror.com'\n"
         "assert 'huggingface_hub' not in sys.modules  # 设好之前不能有人把它导进来\n"
     )

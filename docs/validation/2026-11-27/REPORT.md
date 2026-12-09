@@ -1,13 +1,13 @@
 # Hallucination 双模式功能检查与修复
 
-检查日期：2026-11-27（UTC）。范围：`/data3/trustllm/hallucination` 的“预设回放”和“实时模型”，包括可见方法、页面按钮、环境设置、拟合和异常处理。
+检查日期：2026-11-27（UTC）。范围：`/data3/trustllm/HalluLLM` 的“预设回放”和“实时模型”，包括可见方法、页面按钮、环境设置、拟合和异常处理。
 
 **结论：修复后，预设模式的 15 种可见方法、实时模式的 16 种方法均已跑通。** 浏览器检查 96 项通过（预设 55、实时 22、交互 15、历史记录/英文实时 4），Python 测试 297 项通过、1 项条件跳过，补充 HTTP 检查 70 项通过。BERTScore 使用本地编码器验证；一键更新仅验证交互，不执行实际升级。外部教材访问存在鉴权限制，见下文。
 
 ## 测试环境与证据
 
 - 独立测试服务 `127.0.0.1:19876`，未重启原有服务或修改其他工具包。
-- Python：现有 conda `hallucination`，Python 3.11、torch 2.15.0+cu132、transformers 5.22.1；真实 Chromium + Playwright 点击操作。
+- Python：conda `hallullm`，Python 3.11、torch 2.15.0+cu132、transformers 5.22.1；真实 Chromium + Playwright 点击操作。
 - 主模型：`/data3/trustllm/models/SmolLM2-135M-Instruct`，`cuda:3`，float32，seed=42，生成上限 16 tokens，抽样 2 条。
 - NLI：缓存的 `MoritzLaurer/mDeBERTa-v3-base-mnli-xnli`；句向量/BERTScore：`/data2/zy/models/paraphrase-multilingual-MiniLM-L12-v2`。
 - ITI：现有 TruthfulQA parquet，前 8 题，top_k=2、alpha=15；simple 和 official 两种协议均完成拟合，最终全流程使用 official。

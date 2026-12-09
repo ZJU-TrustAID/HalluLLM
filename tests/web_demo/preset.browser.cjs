@@ -1,5 +1,5 @@
 // Browser audit: see browser-audit.md for setup and real-model requirements.
-const OUTPUT = process.env.AUDIT_OUTPUT || "/tmp/hallucination-audit";
+const OUTPUT = process.env.AUDIT_OUTPUT || "/tmp/hallullm-audit";
 require("fs").mkdirSync(OUTPUT, { recursive: true });
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "playwright");
 const fs = require("fs");

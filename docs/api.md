@@ -17,7 +17,7 @@ Constructor settings are reused between calls. Generation settings are passed to
 ## Detector
 
 ```python
-from hallucination.detection import Detector
+from hallullm.detection import Detector
 
 detector = Detector(
     method="mtp",
@@ -34,7 +34,7 @@ print(report)
 
 | Parameter | Type / default | Meaning |
 |---|---|---|
-| `method` | `str`, required | Exact method ID from `hallucination-detection list-methods`; chooses the required evidence and scorer. |
+| `method` | `str`, required | Exact method ID from `hallullm detection-methods`; chooses the required evidence and scorer. |
 | `model` | `str`, optional | HF ID/local directory, or API model name. Required when input generation/scoring needs a model and no backend object is supplied. |
 | `backend` | name or object, `"hf"` | `hf`, `openai`, `openai-compatible`, or injected backend. API token methods require actual logprob support. |
 | `api_base`, `api_key_env` | `None`, `"OPENAI_API_KEY"` | API URL and credential environment variable. Compatible services require a URL. |
@@ -116,7 +116,7 @@ The local generation backend tokenizes the supplied prompt directly. For instruc
 
 | Parameter | Type / effective default | Meaning and conditions |
 |---|---|---|
-| `preset` | `str \| None` | Built-in preset name; discover with `hallucination-mitigation list-presets`. It is a name, not an arbitrary YAML path. |
+| `preset` | `str \| None` | Built-in preset name; discover with `hallullm list-presets`. It is a name, not an arbitrary YAML path. |
 | `method` | `str \| None` → `"dola"` | `dola`, `cad`, `caa`, `iti`, `cove`. |
 | `model` | `str \| None` | Required directly or from a preset: HF ID/local directory, or API model name. |
 | `backend` | `str \| None` → `"hf"` | `hf`, `openai`, `openai-compatible`, `callable`. API backends are supported by CoVe only. |

@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from hallucination.detection.core.config import PipelineConfig
+from hallullm.detection.core.config import PipelineConfig
 
 CONFIG_DIR = Path(__file__).resolve().parents[2] / "configs" / "detection"
 

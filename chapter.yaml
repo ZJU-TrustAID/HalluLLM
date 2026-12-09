@@ -1,15 +1,15 @@
 # 第六章 · 幻觉缓解 —— hub 接入清单
 chapter: 6
 title: 幻觉检测与缓解
-toolkit: hallucination
-name: HalluLLM   # hub 左侧目录显示的工具包名；toolkit 是内部标识（URL/接口/存储键），保持不变
+toolkit: hallullm
+name: HalluLLM   # hub 左侧目录显示的工具包名；toolkit 是 URL、接口与存储键使用的内部标识
 version: 1.0.2   # 本章独立版本号（与根 versions.json、CHANGELOG.md 同步）
 enabled: true
 brief: 幻觉检测与缓解：白盒/黑盒/证据验证检测，推理时缓解（DoLa / CAD / ITI / CoVe）与对话式工作台。
 
 # conda 环境缺失时由 hub 自动执行 setup.sh（创建环境 + 安装依赖，幂等可手动重跑）
 setup:
-  conda_env: hallucination
+  conda_env: hallullm
   script: setup.sh
   timeout: 7200
 
@@ -22,13 +22,13 @@ frontend:
     # 执行，显存随进程退出释放。默认（空闲释放为 0）每次调用新起一个 worker、结束即退出；
     # 工作台把「空闲释放」设为大于 0 后 worker 在两次调用之间保留，加载后 N 分钟自动释放，
     # 模式条右侧可手动释放（该设置存浏览器本章本地键，不经本清单透传）。
-    command: ["{conda}", "run", "--no-capture-output", "-n", "hallucination", "python", "web_demo/server.py"]
+    command: ["{conda}", "run", "--no-capture-output", "-n", "hallullm", "python", "web_demo/server.py"]
     port: 8781
     ready_path: /api/health
     timeout: 3600
     env:
-      HALLUCINATION_DEMO_PORT: "{port}"
-      HALLUCINATION_DEMO_CONFIG: "{config}"
+      HALLULLM_DEMO_PORT: "{port}"
+      HALLULLM_DEMO_CONFIG: "{config}"
       # HuggingFace 模型下载默认走镜像（与 alignment 一致；机器已设置 HF_ENDPOINT 时不覆盖）
       HF_ENDPOINT: "https://hf-mirror.com"
     # 工作台选的主模型/设备/精度注入 demo；辅助模型（NLI/句子向量）由顶部参数卡片
@@ -43,8 +43,8 @@ frontend:
   entry: /
 
 backend:
-  # 真实后端：在独立的 hallucination 环境中执行（白盒方法需要 torch/transformers）。
-  command: ["{conda}", "run", "--no-capture-output", "-n", "hallucination", "python", "-m", "hallucination.hub_adapter",
+  # 真实后端：在独立的 hallullm 环境中执行（白盒方法需要 torch/transformers）。
+  command: ["{conda}", "run", "--no-capture-output", "-n", "hallullm", "python", "-m", "hallullm.hub_adapter",
             "--config", "{yaml}", "--output-dir", "{output_dir}"]
   timeout: 3600
 

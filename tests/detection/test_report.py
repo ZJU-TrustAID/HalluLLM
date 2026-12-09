@@ -1,7 +1,7 @@
 import json
 
-from hallucination.detection.api.report import DetectionReport
-from hallucination.detection.core.results import DetectionResult, ScoreResult
+from hallullm.detection.api.report import DetectionReport
+from hallullm.detection.core.results import DetectionResult, ScoreResult
 
 
 def make_report():

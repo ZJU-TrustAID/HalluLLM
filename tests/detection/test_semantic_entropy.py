@@ -3,11 +3,11 @@ import math
 
 import pytest
 
-from hallucination.detection.backends.nli import NLIProbabilities
-from hallucination.detection.blackbox.response_semantic_entropy import (
+from hallullm.detection.backends.nli import NLIProbabilities
+from hallullm.detection.blackbox.response_semantic_entropy import (
     ResponseSemanticEntropyScorer,
 )
-from hallucination.detection.core.results import DetectionExample
+from hallullm.detection.core.results import DetectionExample
 
 
 def _cluster_nli(premise: str, hypothesis: str) -> NLIProbabilities:

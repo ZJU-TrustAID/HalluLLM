@@ -23,7 +23,7 @@ from typing import Any
 
 from lang import tr
 
-from hallucination.detection.utils.text import split_sentences
+from hallullm.detection.utils.text import split_sentences
 
 _MAX_BARS = 40
 MATRIX_COLS = 6     # 隐状态矩阵 X 列出的维数（真实宽度是模型的隐藏维度）

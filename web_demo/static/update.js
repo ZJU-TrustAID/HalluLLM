@@ -10,8 +10,8 @@
 
 (function () {
   // ↓ 本章差异点：组件键（versions.json 的键）、CHANGELOG 路径、本地版本接口。
-  const COMPONENT = "hallucination";
-  const CHANGELOG_PATH = "hallucination/CHANGELOG.md";
+  const COMPONENT = "hallullm";
+  const CHANGELOG_PATH = "HalluLLM/CHANGELOG.md";
   const VERSION_API = "api/health";
   const VERSION_KEY = "version";
 

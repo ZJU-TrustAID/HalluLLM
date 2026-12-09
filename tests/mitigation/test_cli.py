@@ -1,10 +1,10 @@
 from __future__ import annotations
 
-from hallucination.mitigation.cli import main
+from hallullm.cli import main
 
 
 def test_list_methods() -> None:
-    assert main(["list-methods"]) == 0
+    assert main(["mitigation-methods"]) == 0
 
 
 def test_list_presets() -> None:
@@ -16,4 +16,4 @@ def test_doctor() -> None:
 
 
 def test_unknown_preset_returns_error() -> None:
-    assert main(["run", "--preset", "missing", "--prompt", "Q?"]) == 2
+    assert main(["mitigate", "--preset", "missing", "--prompt", "Q?"]) == 2

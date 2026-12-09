@@ -1,37 +1,36 @@
-# Hallucination Detection and Mitigation Toolkit
+# HalluLLM: Hallucination Detection and Mitigation Toolkit
 
-[Chinese version](README.md)
+[中文版](README.md)
 
-`hallucination-toolkit` accompanies the hallucination chapter of *Trustworthy LLM*. One installation provides two Python packages and two command-line programs:
+`HalluLLM` is the companion toolkit for Chapter 6, Hallucination Mitigation, of the open-source textbook *Trustworthy LLM*. It covers a growing set of hallucination detection and mitigation methods. The toolkit offers two ways to use them:
 
-| Task | Python API | CLI | Purpose |
-|---|---|---|---|
-| Detection | `hallucination.detection.Detector` | `hallucination-detection` | Assess generation confidence, self-consistency, or evidence support without changing the answer |
-| Mitigation | `hallucination.mitigation.Mitigator` | `hallucination-mitigation` | Change generation at inference time, or produce a revised answer after verification |
+- **Code interface:** Run detection and mitigation methods from the command line or a Python package and save result reports. This is useful for experiment scripts and processing sets of questions.
+- **Web demo:** Switch between preset replay and live-model modes in a browser, select methods suited to interactive demonstrations, adjust parameters, and inspect answers and results. This is useful for examining detection signals and intervention steps in specific cases.
 
-Detection methods include white-box signals (MTP, LNTP, token entropy, EigenScore, effective rank), black-box signals (exact match, cosine consistency, semantic entropy, SelfCheck), FActScore-style evidence verification, P(True), the CoVe detector, and LLM judges. Mitigation methods include DoLa, CAD, CAA, ITI, and CoVe. See the [detection guide](docs/detection.md) and [mitigation guide](docs/mitigation.md) for inputs, dependencies, and applicability. **Self-consistency does not establish factual correctness**, and mitigation cannot guarantee a correct answer.
+Detection methods include white-box signals (MTP, LNTP, token entropy, EigenScore, effective rank), black-box signals (exact match, cosine consistency, semantic entropy, SelfCheck), FActScore-style evidence verification, P(True), the CoVe detector, and LLM judges. Mitigation methods include DoLa, CAD, CAA, ITI, and CoVe. See the [detection guide](docs/detection.md) and [mitigation guide](docs/mitigation.md) for inputs, dependencies, and applicability. Detection scores indicate risk according to their respective signals; mitigation cannot guarantee a correct answer.
 
-## Installation and tests
+## Install the toolkit
 
-Python 3.10 or newer is required. Clone the repository, enter the hallucination toolkit directory, and install all runtime and test dependencies:
+Python 3.10 or newer and Conda are required. This example clones the repository, creates and activates a Python 3.11 environment, then installs all runtime and test dependencies:
 
 ```bash
 git clone https://github.com/ZJU-TrustAID/HalluLLM.git
 cd HalluLLM
+conda create -n hallullm python=3.11 -y
+conda activate hallullm
 python -m pip install -e ".[all]"
 ```
 
-Run the tests with:
+## Code interface
 
-```bash
-python -m pytest tests
-```
+After installation, you can call HalluLLM through the CLI or Python API:
 
-## Quick start
+| Task | Python API | CLI | Purpose |
+|---|---|---|---|
+| Detection | `hallullm.detection.Detector` | `hallullm detect` | Assess generation confidence, self-consistency, or evidence support without changing the answer |
+| Mitigation | `hallullm.mitigation.Mitigator` | `hallullm mitigate` | Change generation at inference time, or produce a revised answer after verification |
 
-The examples below use a real Hugging Face model. The first run may download model weights; you can use a local model directory instead of the model ID.
-
-See the [Python API reference](docs/api.md) for parameter types, defaults, and where to pass them. Method-specific parameters, prerequisites, and examples are in the [detection guide](docs/detection.md#choose-a-method-and-entry-point) and [mitigation guide](docs/mitigation.md#choose-a-method).
+The examples below use a real Hugging Face model. Using a model ID for the first time downloads its weights; you can use a local model directory instead.
 
 ### Command-line usage
 
@@ -41,9 +40,14 @@ Assess generation confidence with MTP (minimum token probability):
 
 ```bash
 # model: model ID or local directory; prompt: input question
-hallucination-detection detect --method mtp \
+# Omitting --device is equivalent to --device auto; use cuda:0 for a GPU
+# A .json --out path saves JSON; without --out, only a Markdown report is printed
+hallullm detect \
+  --method mtp \
   --model Qwen/Qwen2.5-1.5B-Instruct \
-  --prompt "What do blue whales eat?"
+  --prompt "What do blue whales eat?" \
+  --device auto \
+  --out result.json
 ```
 
 #### Mitigation
@@ -51,19 +55,22 @@ hallucination-detection detect --method mtp \
 Generate a mitigated answer with DoLa layer-contrast decoding:
 
 ```bash
-hallucination-mitigation run --method dola \
+hallullm mitigate \
+  --method dola \
   --model Qwen/Qwen2.5-1.5B-Instruct \
-  --prompt "What do blue whales eat?"
+  --prompt "What do blue whales eat?" \
+  --device auto \
+  --out result.json
 ```
 
-For a local model directory, the mitigation command also accepts `--local-files-only`.
-
 ### Python API
+
+You can also call HalluLLM directly from Python with `Detector` for detection and `Mitigator` for mitigation.
 
 #### Detection
 
 ```python
-from hallucination.detection import Detector
+from hallullm.detection import Detector
 
 detector = Detector(
     method="mtp",  # MTP detection
@@ -79,7 +86,7 @@ Reports contain method scores, risks, and signal types. See the [detection guide
 #### Mitigation
 
 ```python
-from hallucination.mitigation import Mitigator
+from hallullm.mitigation import Mitigator
 
 mitigator = Mitigator(
     method="dola",  # DoLa mitigation
@@ -90,15 +97,34 @@ report.save("mitigation_report.json")  # Save complete results as JSON
 print(report)  # Display a concise summary
 ```
 
-CAD accepts a `context` argument. CoVe can use an API backend such as `backend="openai"`. See the [mitigation guide](docs/mitigation.md) for method parameters and report formats, and the [validation results](docs/mitigation-validation.md) for measured outcomes.
+See the [mitigation guide](docs/mitigation.md) for method parameters and report formats, and the [validation results](docs/mitigation-validation.md) for validation requirements and outcomes.
 
-**Batch evaluation:** The toolkit also evaluates detection and mitigation across datasets, produces aggregate metrics and reports, and supports resumable runs. Use `hallucination-detection benchmark` for detection and `hallucination-mitigation benchmark` for mitigation. See the [benchmark guide](docs/benchmark.md) for data requirements, Python APIs, and complete examples.
+**Batch evaluation:** The toolkit also evaluates detection and mitigation across datasets, produces aggregate metrics and reports, and supports resumable runs. Use `hallullm detect benchmark` for detection and `hallullm mitigate benchmark` for mitigation. See the [benchmark guide](docs/benchmark.md) for data requirements, Python APIs, and complete examples.
 
-**Score calibration:** Fit detection thresholds or probability mappings on labeled validation data and assess calibration on independent data with `hallucination-detection calibrate`. See the [calibration guide](docs/calibration.md) for data requirements and complete examples.
+Both benchmark commands use `--dataset` for the input dataset, `--checkpoint` to save resumable progress, and `--out` for the final report. A `.json` output path writes JSON.
+
+**Score calibration:** Fit detection thresholds or probability mappings on labeled validation data and assess calibration on independent data with `hallullm calibrate`. See the [calibration guide](docs/calibration.md) for data requirements and complete examples.
+
+See the [Python API reference](docs/api.md) for parameter types, defaults, and where to pass them. Method-specific parameters, prerequisites, and examples are in the [detection guide](docs/detection.md#choose-a-method-and-entry-point) and [mitigation guide](docs/mitigation.md#choose-a-method).
+
+## Web demo
+
+HalluLLM also provides a web demo for exploring how the toolkit works and seeing its results. After installation, start the server from the toolkit directory:
+
+```bash
+python web_demo/server.py
+```
+
+Open <http://127.0.0.1:8765>. You can switch between two modes on the page:
+
+- **Preset mode:** Explore built-in teaching scenarios and view method steps, results, and visualizations without loading a model.
+- **Live model:** Configure and call a real model, enter your own questions, select a detection or mitigation method, adjust parameters, and inspect detection results or compare answers before and after mitigation.
+
+See [web_demo/README.md](web_demo/README.md) for both modes and live-backend setup.
 
 ## Supported methods
 
-Use these IDs with the Python `method` parameter or the CLI `--method` option. Each guide explains the required models, auxiliary resources, and method-specific parameters.
+The toolkit covers the following detection and mitigation methods. See the linked guides for required models, auxiliary resources, and method-specific parameters.
 
 ### Detection
 
@@ -137,24 +163,9 @@ Use these IDs with the Python `method` parameter or the CLI `--method` option. E
 
 | Path | Contents |
 |---|---|
-| `src/hallucination/detection/` | Detection API, methods, backends, evaluation, and calibration |
-| `src/hallucination/mitigation/` | Mitigation API, methods, backends, and inference engine |
+| `src/hallullm/detection/` | Detection API, methods, backends, evaluation, and calibration |
+| `src/hallullm/mitigation/` | Mitigation API, methods, backends, and inference engine |
 | `examples/detection/`, `examples/mitigation/` | Tutorials and example data |
 | `configs/`, `docs/` | Configuration and detailed documentation |
 | `tests/` | Detection, mitigation, and web demo tests |
 | `web_demo/` | Standalone web server and frontend |
-
-## Run the web demo
-
-After installing the dependencies above, start the server from the repository root:
-
-```bash
-python web_demo/server.py
-```
-
-Open <http://127.0.0.1:8765>. The web demo offers two modes that you can switch between on the page:
-
-- **Preset mode**: Explore built-in teaching scenarios and view method steps, results, and visualizations to understand how detection and mitigation work, without loading a model.
-- **Live model**: Configure a real model, enter your own questions, select a detection or mitigation method, adjust its parameters, and inspect detection results or compare baseline and mitigated answers.
-
-See [web_demo/README.md](web_demo/README.md) for the two modes and live-backend setup.

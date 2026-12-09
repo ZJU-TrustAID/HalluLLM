@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from hallucination.detection.calibration import (
+from hallullm.detection.calibration import (
     CalibrationBundle,
     CalibrationRegistry,
     CalibrationReport,
@@ -12,7 +12,7 @@ from hallucination.detection.calibration import (
     expected_calibration_error,
     load_calibration,
 )
-from hallucination.detection.core.results import ScoreResult
+from hallullm.detection.core.results import ScoreResult
 
 
 def test_expected_calibration_error_known_value():

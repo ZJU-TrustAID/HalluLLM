@@ -1,19 +1,19 @@
 import pytest
 
-from hallucination.detection.backends.api import CallableLLMBackend
-from hallucination.detection.backends.nli import NLIProbabilities
-from hallucination.detection.blackbox.selfcheck_nli import SelfCheckNLIScorer
-from hallucination.detection.core.results import DetectionExample, Evidence
-from hallucination.detection.evidence import (
+from hallullm.detection.backends.api import CallableLLMBackend
+from hallullm.detection.backends.nli import NLIProbabilities
+from hallullm.detection.blackbox.selfcheck_nli import SelfCheckNLIScorer
+from hallullm.detection.core.results import DetectionExample, Evidence
+from hallullm.detection.evidence import (
     FActScoreScorer,
     LocalCorpusRetriever,
     NLIEvidenceVerifier,
 )
-from hallucination.detection.pipelines import (
+from hallullm.detection.pipelines import (
     EvidenceVerificationPipeline,
     LongFormVerificationPipeline,
 )
-from hallucination.detection.pipelines.short_answer import BlackBoxSamplingPipeline
+from hallullm.detection.pipelines.short_answer import BlackBoxSamplingPipeline
 
 
 def _nli(premise: str, hypothesis: str) -> NLIProbabilities:

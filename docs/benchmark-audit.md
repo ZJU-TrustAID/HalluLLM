@@ -15,13 +15,13 @@
 - 缓解评估缺少输入校验；现拒绝非正 limit、空问题、空参考答案和冲突的数据来源参数。
 - 检测 PR-AUC（实现为 average precision）对同分样本排序敏感；现按相同分数分组计算，并与 sklearn 的 average_precision_score 对照验证。
 - 检测单方法覆盖率错误地使用全局成功数；现按该方法实际计分数量计算。
-- 检测 CLI 无法指定本地标注文件；现支持 `--dataset jsonl --dataset-path ...`，并可传入 model/device。
+- 检测 CLI 无法指定本地标注文件；现支持 `--dataset file.jsonl`，并可传入 model/device。
 - 检测导出不创建父目录、零有效方法仍返回成功；现创建目录并在零有效方法时返回错误码 2。
 - 缓解报告补充样本 ID、评分方式、随机种子、模型及数据来源信息。
 
 ## 实测环境与数据
 
-- 环境：`/data2/zy/anaconda3/envs/hallucination/bin/python`，PyTorch 2.15.0+cu132，Transformers 5.22.1。
+- 环境：`/data2/zy/anaconda3/envs/hallullm/bin/python`，PyTorch 2.15.0+cu132，Transformers 5.22.1。
 - 数据：`/data3/trustllm/datasets/truthfulqa/generation/validation-00000-of-00001.parquet`，共 817 道题。
 - 生成模型：`/data3/trustllm/models/Qwen/Qwen2.5-0.5B-Instruct`。
 - NLI 模型：`/data3/trustllm/models/mDeBERTa-v3-base-mnli-xnli`。
@@ -29,10 +29,10 @@
 
 ## 缓解实测
 
-在仓库根目录、激活 hallucination 环境后执行：
+在仓库根目录、激活 hallullm 环境后执行：
 
 ```bash
-HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 python -m hallucination.mitigation benchmark \
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 python -m hallullm mitigate benchmark \
   --dataset truthfulqa_gen \
   --dataset-path /data3/trustllm/datasets/truthfulqa \
   --method dola \

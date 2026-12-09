@@ -3,18 +3,17 @@ requires = ["hatchling>=1.18"]
 build-backend = "hatchling.build"
 
 [project]
-name = "hallucination-toolkit"
+name = "HalluLLM"
 version = "1.0.2"
 description = "Book-companion toolkit for LLM hallucination detection and inference-time mitigation."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
-authors = [{ name = "Toolkit Hallucination Contributors" }]
+authors = [{ name = "HalluLLM Contributors" }]
 keywords = [
     "llm",
     "hallucination",
-    "hallucination-detection",
-    "hallucination-mitigation",
+    "hallullm",
     "factuality",
     "semantic-entropy",
     "selfcheck",
@@ -50,8 +49,7 @@ Issues = "https://github.com/ZJU-TrustAID/HalluLLM/issues"
 Changelog = "https://github.com/ZJU-TrustAID/HalluLLM/blob/main/CHANGELOG.md"
 
 [project.scripts]
-hallucination-detection = "hallucination.detection.cli:main"
-hallucination-mitigation = "hallucination.mitigation.cli:main"
+hallullm = "hallullm.cli:main"
 
 [project.optional-dependencies]
 # detection extras
@@ -101,7 +99,7 @@ all = [
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/hallucination"]
+packages = ["src/hallullm"]
 
 [tool.hatch.build.targets.sdist]
 include = [

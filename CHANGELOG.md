@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to `hallucination-toolkit` are documented here.
+All notable changes to `HalluLLM` are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 英文版见 `CHANGELOG.en.md`（以本文件为准）。
 
@@ -8,6 +8,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- 工具包更名为 HalluLLM：发布名为 `HalluLLM`，Python 导入路径为 `hallullm`，命令行统一为 `hallullm detect` / `hallullm mitigate`，批量评估使用各自的 `benchmark` 子命令；移除 `hallullm-detection` / `hallullm-mitigation` 安装入口。仓库目录、hub 组件标识、环境名与工作台同步更名。
+- 两侧批量评估统一使用 `--dataset` 指定注册数据集或本地文件、`--checkpoint` 保存进度、`--out` 指定报告；单次和批量调用向 `.json` 路径默认写入 JSON，检测不再自动生成 CSV，仍可通过 Python API 导出。
 - 检测入口统一为 `Detector(method=..., model=...)` 和 CLI `--method/--model`，本地 HF 为默认访问方式；API 服务使用显式后端配置。移除检测 preset、隐式教学默认值和自动替换评分方法的分支，辅助模型仅按方法需求加载。单次检测和 benchmark 共用方法工厂，已有回答白盒评分不会重新生成答案。
 - Hub 中英文表单改为方法与模型配置；实时页面、worker、可视化和工具包使用一致的方法标识，移除短名称映射。旧检测 preset 参数不再接受，旧实验配置应重新选择方法；缓解的有效命名配置组合仍保留。
 
@@ -24,7 +26,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - 预设回放数据改由仓库内 `scripts/build_demo_data.py` 用工具包的真实 scorer 在人工编写的教学输入上生成，中英文各一份。教学输入（目录、场景、离线演示规则）放在内容包；离线 NLI 与 P(True) 演示后端的规则改为可传入，其他语言可以提供自己的规则。
 - 新增 hub 清单英文覆盖层 `chapter.en.yaml`（标题、简介、模型角色与参数标题的英文）；hub_adapter 按运行语言（环境变量 `TRUSTLLM_LANG`）输出结果。
 - 仓库根 `tests/test_english_version.py` 的检查：词典键对齐、用到的键都存在、逻辑文件无硬编码中文、业务逻辑无语言分支、内容包同构、共享件各份拷贝一致。
-- 新增 `hallucination/model_paths.py`（仓库根 `MODEL_SNAPSHOT.md` 的参考实现）：HuggingFace 仓库 ID 解析到共享目录 `models/<org>/<name>`——本地已有完整副本（含平铺的 `models/<name>`）就直接使用，否则在首次真实运行时下载到那里，不再落进 HF 缓存。未设置 `HF_ENDPOINT` 时默认走镜像 `https://hf-mirror.com`
+- 新增 `HalluLLM/model_paths.py`（仓库根 `MODEL_SNAPSHOT.md` 的参考实现）：HuggingFace 仓库 ID 解析到共享目录 `models/<org>/<name>`——本地已有完整副本（含平铺的 `models/<name>`）就直接使用，否则在首次真实运行时下载到那里，不再落进 HF 缓存。未设置 `HF_ENDPOINT` 时默认走镜像 `https://hf-mirror.com`
   （`model_paths.use_default_hf_endpoint()`；已设置时不覆盖）。
 - `GET api/models/resolve?repo=<仓库 ID>`：只查目录、不下载，供环境卡片显示「本地已有」提示。
 - 「校验模型」对 HuggingFace 条目增加恒为通过的信息项「本地副本」：已下载到 … / 未下载，首次运行时下载到 …。
@@ -52,7 +54,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - 实时模型模式的「环境设置」卡片不再按当前方法锁定辅助模型输入框（移除「当前方法不需要该模型，输入已锁定」提示）：使用流程是先校验模型、再生成、最后才选方法，NLI / 句向量等角色始终可编辑。
 - `hub_adapter` 与工作台 worker（主模型、评审模型、NLI、句向量）在加载权重前都先查 `models/` 下的完整副本；worker 的下载日志走 stderr，不混入 NDJSON 协议流。
 - 本地模型下拉扫描两层（`models/<name>` 与各章下载的 `models/<org>/<name>`），只列完整副本；本地路径输入框的示例路径改为 `…/models/<org>/<name>`。
-- 工作台新增「空闲释放」（环境设置一行，默认 `0`，单位分钟）。`0` 保持原行为：每次真实调用在独立 worker 子进程里执行，结束即释放显存。设为大于 `0` 后，一次调用正常结束时 worker 不再退出，配置相同的下一次调用直接复用已加载的模型（每个请求重新设置种子），从模型加载完成起 N 分钟后自动释放（固定窗口：期间的调用不延长倒计时；到期时恰有实验在跑，则等它结束立即释放）；模型、设备、精度、辅助模型或界面语言改变、调用出错、点「停止实验」、服务退出时同样结束该进程。「选择模式」框最右侧出现「释放显存 · 分:秒」按钮，显示倒计时，点击立即释放（有实验在跑时禁用并由后端拒绝，倒计时照常显示）。`POST api/real/config` 接收 `idle_unload_minutes`（0–525600，可带小数；改小后若新时长已过则立即释放，改回 0 时空闲中的 worker 立即释放）；`POST api/real/unload` 由兼容空操作改为真实的释放；`GET api/real/status` 新增 `idle_unload_minutes`、`unload_at`、`worker_pid`，常驻时 `loaded` 为真（`service_mode` 仍为 `"worker"`）。该值存浏览器本章本地键 `envcard.hallucination.idle.v1`，不进入回传 hub 的 `common`。测试见 `tests/web_demo/test_real_worker_mode.py`。
+- 工作台新增「空闲释放」（环境设置一行，默认 `0`，单位分钟）。`0` 保持原行为：每次真实调用在独立 worker 子进程里执行，结束即释放显存。设为大于 `0` 后，一次调用正常结束时 worker 不再退出，配置相同的下一次调用直接复用已加载的模型（每个请求重新设置种子），从模型加载完成起 N 分钟后自动释放（固定窗口：期间的调用不延长倒计时；到期时恰有实验在跑，则等它结束立即释放）；模型、设备、精度、辅助模型或界面语言改变、调用出错、点「停止实验」、服务退出时同样结束该进程。「选择模式」框最右侧出现「释放显存 · 分:秒」按钮，显示倒计时，点击立即释放（有实验在跑时禁用并由后端拒绝，倒计时照常显示）。`POST api/real/config` 接收 `idle_unload_minutes`（0–525600，可带小数；改小后若新时长已过则立即释放，改回 0 时空闲中的 worker 立即释放）；`POST api/real/unload` 由兼容空操作改为真实的释放；`GET api/real/status` 新增 `idle_unload_minutes`、`unload_at`、`worker_pid`，常驻时 `loaded` 为真（`service_mode` 仍为 `"worker"`）。该值存浏览器本章本地键 `envcard.hallullm.idle.v1`，不进入回传 hub 的 `common`。测试见 `tests/web_demo/test_real_worker_mode.py`。
 - 预设回放新增「蔡伦」场景（`long_answer`，只对 FActScore 可用；流程仍是先得到回答、再选方法），场景是人物传记「请介绍一下蔡伦。」，回答能拆成 3 条原子事实（1 条支持、2 条矛盾：朝代说成西汉，活字印刷术也不是他发明的；人物传记是 FActScore 论文的典型应用），「检测过程」由一张核验表改为三步加汇总：拆解原子事实 → 检索外部知识库（每条事实的候选证据按相似度排序）→ NLI 证据核验（定案证据与 P(蕴含) / P(矛盾) / P(中立)）→ 汇总得分（FActScore = 支持数 / 原子事实数，risk = 1 − FActScore）。证据语料与离线 NLI 的矛盾词对相应扩充；预设构建器只为目录里该方法声明的场景生成结果，场景只在所在页签有可用方法时才出现在预设问题里。FActScore 不再在幻觉 / 忠实场景上生成，回放结果由 33 条变为 32 条。实时模型模式的 FActScore 过程块同构（按句切分 → 检索 → 核验 → 汇总），并注明实时模式按句切分、没有调用模型拆解原子事实。方法原理文案同步改为三步。
 - `FActScoreScorer` 在每条原子事实的 `metadata["candidates"]` 里记录检索候选（标题、原文、相似度），检索步骤据此展示。
 - 「基于一致性检测」的「检测过程」在预设回放和实时模型中统一按后端 scorer 的真实实现分步展示；此前只有几个不带步骤编号的图示块，采样这一步完全看不到。六个方法共用同一个开头——第 1 步「多次采样回答」只列出主回答与各条采样回答，不带判定——之后各步按各自的算法展开：精准匹配率为归一化后逐条比对（每条采样给出归一化后的字符串）→ 匹配率换算风险；余弦相似度为整句编码并计算余弦（原始余弦与归一化 (cos+1)/2）→ 取平均换算风险；语义熵为两两双向 NLI 判定（每对候选两个方向的类别、概率与等价判定）→ 按等价关系贪心聚类（成员标明主回答 / 采样）→ 计算语义熵与风险；SelfCheck-NLI 为主回答切句 → 每句与各采样回答做 NLI → 句内取平均矛盾概率、句间取平均；SelfCheck-Ngram 与 SelfCheck-BERTScore（界面未展示，回放数据照常生成）同样分步。最后一步都是代入数值的公式，与结论卡的数值一致。两种模式共用 `viz.py` 里的步骤构建函数，读 scorer 的 `ScoreResult.raw`；实时模型的注释写明默认抽样设置（temperature = 1.0、top_p = 0.95）和实际使用的句向量 / NLI / BERTScore 模型，预设回放写明用的是离线演示后端。SelfCheck-Ngram 的预设回放结论数值仍用 KL 教学映射（测试钉住的数值不变），过程里如实给出 n-gram 查表与逐句负对数概率，并注明它与实时模型所用的 `1 − exp(−平均负对数概率)` 映射的区别。候选对超过 40 对、逐句公式超过 6 句时截断并注明。回放数据 `demo.json` 相应重新生成。
@@ -80,9 +82,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - TruthfulQA dataset converter for ITI probe fitting
-  (`hallucination.mitigation.datasets`): reads the official parquet/CSV
+  (`hallullm.mitigation.datasets`): reads the official parquet/CSV
   tables (generation and mc2 configs, `python -m
-  hallucination.mitigation.datasets ...`) and emits
+  hallullm.mitigation.datasets ...`) and emits
   `{"prompt","response","label"}` JSONL with the official honest_llama
   preprocessing rules — `correct_answers` → 1, `incorrect_answers` → 0,
   mc2 labels verbatim, `Q: ... A: ...` completion strings, and per-record
@@ -123,7 +125,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   saved ITI probe path + model are recorded for the status display.
   `/api/real/load` becomes a probe (full load in a subprocess, freed on
   exit); `/api/real/unload` is kept as a compatible no-op; the
-  `HALLUCINATION_DEMO_IDLE_UNLOAD_MINUTES` escape hatch is gone (nothing
+  `HALLULLM_DEMO_IDLE_UNLOAD_MINUTES` escape hatch is gone (nothing
   stays resident). `GET /api/real/status` reports
   `service_mode: "worker"` plus `last_used_at` / `last_probe` /
   `active_runs` / `fitting` / `probe_stale` (the live-mode description
@@ -136,7 +138,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - Version check now prefers the official-site proxy
-  (`https://trustllm.trustaid.net/api/toolkit/versions/?c=hallucination&v=<local>`):
+  (`https://trustllm.trustaid.net/api/toolkit/versions/?c=hallullm&v=<local>`):
   the site fetches `versions.json` server-side and counts fetches per component
   and local version (the report doubles as a version distribution), and the
   page falls back to raw.githubusercontent / jsdelivr when the site is
@@ -145,7 +147,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [1.0.0] - 2026-11-08
 
 First public release. Starting with this version the toolkit carries its own
-version line inside the monorepo (`hallucination-vX.Y.Z` tags, mirrored in the
+version line inside the monorepo (`hallullm-vX.Y.Z` tags, mirrored in the
 repository-root `versions.json`); the web demo shows the version in the
 bottom-right corner and nags (dismissible) when a newer release is published.
 
@@ -183,26 +185,22 @@ bottom-right corner and nags (dismissible) when a newer release is published.
 
 Merge of the two former standalone packages into one distribution:
 
-- `hallucination-detection` 0.3.0 → `hallucination.detection`
-- `hallucination-mitigation` 0.1.0 → `hallucination.mitigation`
+- Detection and mitigation were merged into one distribution.
 
 Breaking changes relative to the former packages:
 
-- Import paths changed from `hallucination_detection` / `hallucination_mitigation`
-  to `hallucination.detection` / `hallucination.mitigation`.
+- The former standalone import paths moved under one top-level package.
 - `requires-python` raised to `>= 3.10` (the former detection package allowed 3.9).
 - The mitigation `detect` extra is gone: the detection subpackage ships in the
   same distribution.
-- CLI entry points keep their names (`hallucination-detection`,
-  `hallucination-mitigation`); module execution moved to
-  `python -m hallucination.detection` / `python -m hallucination.mitigation`.
+- Module execution is available through the detection and mitigation subpackages.
 - Single version line for the whole toolkit; one CHANGELOG, one release tag
   scheme (`vX.Y.Z`).
 
 Feature set is the union of both former packages at the versions above; see
 [docs/detection.md](docs/detection.md) and [docs/mitigation.md](docs/mitigation.md).
 
-### Detection (from `hallucination-detection` 0.3.0)
+### Detection (from `hallullm-detection` 0.3.0)
 
 - White-box MTP, LNTP, token entropy, experimental EigenScore / effective rank.
 - Response-level exact-match, cosine, semantic entropy; sentence-level
@@ -212,7 +210,7 @@ Feature set is the union of both former packages at the versions above; see
   ECE/Brier/NLL), offline benchmark runner, `Detector` facade, CLI,
   dataset adapters, 23 tutorials, local web demo.
 
-### Mitigation (from `hallucination-mitigation` 0.1.0)
+### Mitigation (from `hallullm-mitigation` 0.1.0)
 
 - DoLa layer-contrast decoding; CAD context-aware decoding with dual KV caches.
 - CAA activation steering with JSON/NPZ artifacts; ITI per-head probe steering.

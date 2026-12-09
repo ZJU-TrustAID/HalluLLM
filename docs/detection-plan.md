@@ -2,7 +2,7 @@
 
 ## 1. Goal and Scope
 
-`hallucination.detection` is the executable companion to the hallucination-detection chapter in *Trustworthy Large Language Models*. Its first release must let a reader:
+`hallullm.detection` is the executable companion to the hallullm-detection chapter in *Trustworthy Large Language Models*. Its first release must let a reader:
 
 1. load an annotated dataset or a small built-in teaching dataset;
 2. run the methods introduced in the chapter under the appropriate white-box or black-box assumptions;
@@ -63,7 +63,7 @@ Exact-match consistency, cosine consistency, and semantic entropy are response-l
 ### 3.2 Source layout
 
 ```text
-src/hallucination.detection/
+src/hallullm.detection/
   api/
     detect.py          # Detector facade
     report.py          # DetectionReport
@@ -223,7 +223,7 @@ DatasetRecord(
 ### 5.2 Loaders
 
 ```python
-from hallucination.detection.datasets import list_datasets, load_dataset
+from hallullm.detection.datasets import list_datasets, load_dataset
 
 dataset = load_dataset("selfcheck_wikibio", split="test")
 local = load_dataset("jsonl", path="my_annotations.jsonl")
@@ -551,7 +551,7 @@ Implemented in this repository:
 - `CalibrationReport` with ECE, MCE, Brier, NLL, and reliability tables;
 - validation/test isolation enforced in code;
 - `BenchmarkRunner` raw and calibrated metrics;
-- `Detector` facade and `hallucination-detection` CLI;
+- `Detector` facade and `hallullm-detection` CLI;
 - `PTrueScorer` with logprob and verbalized fallback;
 - `CoVeScorer` with independent verification answers and NLI or lexical conflict checks;
 - `LLMJudgeScorer` (binary/continuous/Likert) and `LLMPanelScorer`;

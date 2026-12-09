@@ -2,7 +2,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from hallucination.detection.backends.hf_whitebox import HuggingFaceWhiteBoxBackend
+from hallullm.detection.backends.hf_whitebox import HuggingFaceWhiteBoxBackend
 
 
 def test_teacher_forcing_scores_answer_positions_only():
@@ -34,8 +34,8 @@ def test_teacher_forcing_scores_answer_positions_only():
 
 
 def test_method_factory_sentence_scoring_has_no_fallback_method():
-    from hallucination.detection.core.results import DetectionExample
-    from hallucination.detection.methods import build_method
+    from hallullm.detection.core.results import DetectionExample
+    from hallullm.detection.methods import build_method
     pipeline = build_method('selfcheck_ngram')
     result = pipeline.detect(DetectionExample(response='An answer.', samples=['An answer.'], units=['An answer.']))
     assert result.method_scores == []
@@ -45,7 +45,7 @@ def test_method_factory_sentence_scoring_has_no_fallback_method():
 def test_truthfulqa_adapter_preserves_curated_labels(tmp_path):
     pd = pytest.importorskip('pandas')
     pytest.importorskip('pyarrow')
-    from hallucination.detection.datasets import load_dataset
+    from hallullm.detection.datasets import load_dataset
     path = tmp_path / 'data.parquet'
     pd.DataFrame([{'question':'Q', 'correct_answers':['yes'], 'incorrect_answers':['no']}]).to_parquet(path)
     records = load_dataset('truthfulqa', path=path)

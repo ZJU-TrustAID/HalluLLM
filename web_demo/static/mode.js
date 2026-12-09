@@ -10,7 +10,7 @@
 const $mode = (id) => document.getElementById(id);
 
 const modeState = {
-  mode: "demo",   // 默认进入预设回放（同越狱攻击工具包）
+  mode: HalluHistory.read("mode") === "live" ? "live" : "demo",
   liveReady: false,
   reachable: false, // 实时服务是否可达（可达但模型未驻留也算）
   model: "",      // 模型名（仅末级目录/仓库名，避免长路径撑破按钮）
@@ -58,6 +58,7 @@ function setMode(next) {
   if (!["demo", "live"].includes(next)) return;
   if (next === "demo" && !modeState.demoAvailable) return;
   modeState.mode = next;
+  HalluHistory.write("mode", next);
   $mode("mode-demo").classList.toggle("active", next === "demo");
   $mode("mode-live").classList.toggle("active", next === "live");
   $mode("mode-demo").setAttribute("aria-pressed", String(next === "demo"));
@@ -158,10 +159,8 @@ function stopUnloadTicker() {
 function renderUnloadButton(reachable, status) {
   const enabled = reachable && Number(status.idle_unload_minutes) > 0;
   unloadBtn.hidden = !enabled;
-  // 语言切换按钮由 lang.js 渲染（独立启动才有）：有它时由它占住左侧空隙，释放按钮紧挨其右
   const bar = document.querySelector(".mode-tabs");
   bar?.classList.toggle("has-unload", enabled);
-  bar?.classList.toggle("has-lang", Boolean(bar?.querySelector(":scope > .lang-toggle")));
   stopUnloadTicker();
   unloadAnchor = null;
   if (!enabled) return;
@@ -248,8 +247,7 @@ async function checkDemoAvailability() {
 
 $mode("mode-demo").addEventListener("click", () => setMode("demo"));
 $mode("mode-live").addEventListener("click", () => setMode("live"));
-applyModePanels(); // 默认 demo：显示预设回放面板，隐藏实时工作台
-renderModeDescription();
+setMode(modeState.mode);
 checkDemoAvailability();
 checkLiveStatus();
 setInterval(checkLiveStatus, 5000);

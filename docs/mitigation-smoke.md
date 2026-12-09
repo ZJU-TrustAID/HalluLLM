@@ -10,53 +10,53 @@ results, not a quality benchmark**.
 
 ```bash
 # DoLa
-hallucination-mitigation run --method dola \
+hallullm mitigate --method dola \
   --model Qwen/Qwen2.5-0.5B-Instruct --local-files-only \
   --device cpu --dtype float32 \
   --prompt "请介绍蓝鲸的食性。" --max-new-tokens 8 \
-  --format json --out runs/real_dola_qwen.json
+  --out runs/real_dola_qwen.json
 
 # CAD
-hallucination-mitigation run --method cad \
+hallullm mitigate --method cad \
   --model Qwen/Qwen2.5-0.5B-Instruct --local-files-only \
   --device cpu --dtype float32 \
   --context "阿根廷在 1978、1986 和 2022 年赢得了世界杯。" \
   --prompt "阿根廷赢过多少次世界杯？" --max-new-tokens 8 \
-  --format json --out runs/real_cad_qwen.json
+  --out runs/real_cad_qwen.json
 
 # CAA fit + run
-hallucination-mitigation fit-steering \
+hallullm fit-steering \
   --model Qwen/Qwen2.5-0.5B-Instruct --local-files-only \
   --device cpu --dtype float32 \
   --data examples/mitigation/data/hallucination_pairs_demo.jsonl \
   --layer 12 --chat --out runs/real_caa_qwen.npz
 
-hallucination-mitigation run --method caa \
+hallullm mitigate --method caa \
   --model Qwen/Qwen2.5-0.5B-Instruct --local-files-only \
   --device cpu --dtype float32 --steering runs/real_caa_qwen.npz \
   --layer 12 --multiplier 1.0 \
   --prompt "请介绍蓝鲸的食性。" --max-new-tokens 8 \
-  --format json --out runs/real_caa_qwen_run.json
+  --out runs/real_caa_qwen_run.json
 
 # CoVe
-hallucination-mitigation run --method cove \
+hallullm mitigate --method cove \
   --model Qwen/Qwen2.5-0.5B-Instruct --local-files-only \
   --device cpu --dtype float32 \
   --prompt "请介绍蓝鲸的食性。" --max-new-tokens 16 \
-  --format json --out runs/real_cove_qwen.json
+  --out runs/real_cove_qwen.json
 
 # ITI fit + run (optional extra)
-hallucination-mitigation fit-iti \
+hallullm fit-iti \
   --model Qwen/Qwen2.5-0.5B-Instruct --local-files-only \
   --device cpu --dtype float32 \
   --data examples/mitigation/data/iti_demo.jsonl --top-k 8 --alpha 1.0 --chat \
   --out runs/real_iti_qwen.json
 
-hallucination-mitigation run --method iti \
+hallullm mitigate --method iti \
   --model Qwen/Qwen2.5-0.5B-Instruct --local-files-only \
   --device cpu --dtype float32 --probe runs/real_iti_qwen.json \
   --alpha 1.0 --prompt "请介绍蓝鲸的食性。" --max-new-tokens 8 \
-  --format json --out runs/real_iti_qwen_run.json
+  --out runs/real_iti_qwen_run.json
 ```
 
 ## Results

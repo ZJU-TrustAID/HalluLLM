@@ -25,7 +25,7 @@ SETUP = """
 from pathlib import Path
 import sys
 repo_root = Path.cwd()
-if not (repo_root / "src" / "hallucination").exists():
+if not (repo_root / "src" / "hallullm").exists():
     repo_root = repo_root.parent
 sys.path.insert(0, str(repo_root / "src"))
 """
@@ -66,10 +66,10 @@ def documents() -> dict[str, dict[str, object]]:
         "00_dola_local_model.ipynb": document(
             "真实本地模型：DoLa 层间对比解码",
             "在真实本地因果模型上运行 DoLa：每个解码步按 Jensen-Shannon 散度动态选择早期层，放大深层事实信号。报告同时给出常规解码基线与缓解后回答。",
-            "安装：`python3 -m pip install -e \".[hf]\"`；需要已下载的本地模型目录。CLI 等价命令：`hallucination-mitigation run --method dola --model <LOCAL_MODEL> --prompt ...`。",
+            "安装：`python3 -m pip install -e \".[hf]\"`；需要已下载的本地模型目录。CLI 等价命令：`hallullm mitigate --method dola --model <LOCAL_MODEL> --prompt ...`。",
             ["`LOCAL_MODEL: str`：本地 causal LM 目录（Llama/Qwen 系）。", "`relative_top: float = 0.1`：自适应合理性约束阈值，过滤低概率候选。", "`mature_layer / candidate_premature_layers`：成熟层与候选早期层桶；缺省按层数自动选取。", "`MAX_NEW_TOKENS: int = 64`：生成长度。"],
             [("步骤 1：配置真实模型", SETUP + HF_LOCAL), ("步骤 2：构建 Mitigator", """
-from hallucination.mitigation import Mitigator
+from hallullm.mitigation import Mitigator
 mitigator = Mitigator(
     method="dola",
     model=LOCAL_MODEL,
@@ -92,10 +92,10 @@ print("warnings:", report.warnings)
         "01_cad_context_conflict.ipynb": document(
             "真实本地模型：CAD 上下文感知解码",
             "在知识冲突场景下运行 CAD：对每个 token 同时维护“有上下文/无上下文”两条 KV cache，按 (1+α)·logit_ctx − α·logit_no_ctx 组合，抑制与上下文冲突的参数化先验。",
-            "安装：`python3 -m pip install -e \".[hf]\"`。CAD 需要显式上下文；每个 token 两次前向，延迟与显存近似翻倍。CLI：`hallucination-mitigation run --method cad --context ... --prompt ...`。",
+            "安装：`python3 -m pip install -e \".[hf]\"`。CAD 需要显式上下文；每个 token 两次前向，延迟与显存近似翻倍。CLI：`hallullm mitigate --method cad --context ... --prompt ...`。",
             ["`alpha: float`：对比强度，0 退化为常规解码，越大越依赖上下文。", "`context_template: str = 'plain'`：上下文拼接模板（plain/chat）。", "`context`：与模型先验冲突的上下文事实，运行时交互输入。", "`MAX_NEW_TOKENS: int = 64`：生成长度。"],
             [("步骤 1：配置真实模型", SETUP + HF_LOCAL), ("步骤 2：构建 Mitigator", """
-from hallucination.mitigation import Mitigator
+from hallullm.mitigation import Mitigator
 mitigator = Mitigator(
     method="cad",
     model=LOCAL_MODEL,
@@ -128,16 +128,16 @@ ARTIFACT = repo_root / "runs" / "caa_demo.npz"
 pairs = [json.loads(line) for line in DATA.read_text(encoding="utf-8").splitlines() if line.strip()]
 print("pairs:", len(pairs), "| first keys:", sorted(pairs[0]))
 """), ("步骤 2：拟合并保存工件", """
-from hallucination.mitigation.core.model_config import ModelConfig
-from hallucination.mitigation.engine.hf import HFEngine
-from hallucination.mitigation.methods.caa import CAAConfig, fit_caa
+from hallullm.mitigation.core.model_config import ModelConfig
+from hallullm.mitigation.engine.hf import HFEngine
+from hallullm.mitigation.methods.caa import CAAConfig, fit_caa
 engine = HFEngine.from_pretrained(ModelConfig(model=LOCAL_MODEL, device=DEVICE, local_files_only=True))
 artifact = fit_caa(engine, pairs, CAAConfig(layer=12, multiplier=1.0, chat=True, pooling="last"))
 ARTIFACT.parent.mkdir(exist_ok=True)
 artifact.save(str(ARTIFACT))
 print("artifact:", ARTIFACT, "| layer:", artifact.layer)
 """), ("步骤 3：加载工件交互运行", """
-from hallucination.mitigation import Mitigator
+from hallullm.mitigation import Mitigator
 mitigator = Mitigator(
     method="caa",
     model=LOCAL_MODEL,
@@ -169,16 +169,16 @@ ARTIFACT = repo_root / "runs" / "iti_demo.json"
 samples = [json.loads(line) for line in DATA.read_text(encoding="utf-8").splitlines() if line.strip()]
 print("samples:", len(samples), "| first keys:", sorted(samples[0]))
 """), ("步骤 2：拟合并保存探针工件", """
-from hallucination.mitigation.core.model_config import ModelConfig
-from hallucination.mitigation.engine.hf import HFEngine
-from hallucination.mitigation.methods.iti import ITIConfig, fit_iti
+from hallullm.mitigation.core.model_config import ModelConfig
+from hallullm.mitigation.engine.hf import HFEngine
+from hallullm.mitigation.methods.iti import ITIConfig, fit_iti
 engine = HFEngine.from_pretrained(ModelConfig(model=LOCAL_MODEL, device=DEVICE, local_files_only=True))
 artifact = fit_iti(engine, samples, ITIConfig(top_k=48, alpha=15.0, chat=True))
 ARTIFACT.parent.mkdir(exist_ok=True)
 artifact.save(str(ARTIFACT))
 print("artifact:", ARTIFACT, "| heads:", len(artifact.heads), "| best accuracy:", artifact.metadata.get("best_accuracy"))
 """), ("步骤 3：加载探针交互运行", """
-from hallucination.mitigation import Mitigator
+from hallullm.mitigation import Mitigator
 mitigator = Mitigator(
     method="iti",
     model=LOCAL_MODEL,
@@ -202,7 +202,7 @@ print("warnings:", report.warnings)
             "安装：`python3 -m pip install -e \".[openai]\"`并配置 `OPENAI_API_KEY`；`OPENAI_BASE_URL` 可指向任意 OpenAI-compatible 服务（vLLM/Ollama）。会产生多次真实调用费用。",
             ["`OPENAI_MODEL: str`：API 模型名。", "`max_questions: int = 6`：验证问题数。", "`mode: str = 'factored'`：factored（独立作答）或 joint（联合作答）。", "`temperature: float = 0.0`：各阶段采样温度。"],
             [("步骤 1：配置真实 API", SETUP + OPENAI_MIT), ("步骤 2：构建 Mitigator", """
-from hallucination.mitigation import Mitigator
+from hallullm.mitigation import Mitigator
 mitigator = Mitigator(
     method="cove",
     backend=OPENAI_BACKEND,

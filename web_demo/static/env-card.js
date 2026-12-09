@@ -1,5 +1,5 @@
 /* env-card.js —— 「模型与运行环境」内置卡片（各章通用模板）。
- * 规范与验收标准见仓库根 ENV_CARD.md；参考接入 = hallucination web_demo。
+ * 规范与验收标准见仓库根 ENV_CARD.md；参考接入 = HalluLLM web_demo。
  *
  * 继承 = 复制（无覆盖/同公共模型勾选框）：
  *   嵌入 hub（同源 iframe）时初始化把 hub.common.v1 的公共参数一次性填入输入框；

@@ -1,9 +1,9 @@
-# 幻觉缓解工具包（hallucination.mitigation）完整实施计划 v4
+# 幻觉缓解工具包（hallullm.mitigation）完整实施计划 v4
 
 > 版本：4.0  
 > 日期：2026-10-25  
 > 范围：**DoLa、CAA、ITI（可选）、CAD、CoVe**  
-> 目标：把 `hallucination.mitigation` 做到 **0.1.0 可发布、可一键调用**的 Python 工具包标准  
+> 目标：把 `hallullm.mitigation` 做到 **0.1.0 可发布、可一键调用**的 Python 工具包标准  
 > **最终验收：用户配置真实模型 API，或使用 Hugging Face / 本地模型完成实际生成与缓解；`demo --offline` 只做冒烟测试，不计入验收。**  
 > 早期研究稿：`docs/archive/IMPLEMENTATION_PLAN_v1_research.md`（含 CAD/RARR 等候选调研；关键结论已合并到本版）
 
@@ -13,18 +13,18 @@
 
 ### 0.1 最终交付什么
 
-一个与 `hallucination.detection` 并列、独立安装的 Python 包：
+一个与 `hallullm.detection` 并列、独立安装的 Python 包：
 
 ```text
-hallucination/
-  hallucination.detection/       # 检测：只报告风险
-  hallucination.mitigation/      # 缓解：DoLa / CAA / ITI / CAD / CoVe
+HalluLLM/
+  hallullm.detection/       # 检测：只报告风险
+  hallullm.mitigation/      # 缓解：DoLa / CAA / ITI / CAD / CoVe
 ```
 
 对外只暴露一个门面：
 
 ```python
-from hallucination.mitigation import Mitigator
+from hallullm.mitigation import Mitigator
 
 m = Mitigator(method="dola", model="Qwen/Qwen2.5-1.5B-Instruct", device="cuda")
 report = m.mitigate("请介绍蓝鲸的食性。")   # 真实模型，同时返回 baseline
@@ -35,7 +35,7 @@ report.to_json("runs/dola.json")
 以及一条 CLI：
 
 ```bash
-hallucination-mitigation run --method dola \
+hallullm-mitigation run --method dola \
   --model Qwen/Qwen2.5-1.5B-Instruct --prompt "请介绍蓝鲸的食性。"
 ```
 
@@ -63,7 +63,7 @@ hallucination-mitigation run --method dola \
 
 | 级别 | 场景 | 命令示例 | 是否计入验收 |
 |---|---|---|---|
-| S0 | 安装冒烟 | `hallucination-mitigation demo --offline` | **否**，只证明装完能 import/CLI |
+| S0 | 安装冒烟 | `hallullm-mitigation demo --offline` | **否**，只证明装完能 import/CLI |
 | R1 | Hugging Face Hub 真实模型 | `run --method dola --model Qwen/Qwen2.5-1.5B-Instruct --prompt ...` | **是，必须** |
 | R2 | 本地模型路径（离线） | `run --method cad --model /models/Qwen2.5-1.5B-Instruct --local-files-only ...` | **是，必须** |
 | R3 | 拟合后真实运行 | `fit-steering ...` + `run --method caa --steering ...` | **是（CAA 必须；ITI 可选）** |
@@ -119,8 +119,8 @@ hallucination-mitigation run --method dola \
 
 ### 1.4 与检测包的关系
 
-- 两个包独立安装、独立版本；`hallucination.mitigation` 不依赖
-  `hallucination.detection` 的核心代码。
+- 两个包独立安装、独立版本；`hallullm.mitigation` 不依赖
+  `hallullm.detection` 的核心代码。
 - 提供可选 extra `[detect]`：安装后可在报告中附加检测包的 risk 变化；
   检测分数不是事实真值，报告中必须注明。
 - 共享 tiny-model 测试夹具、文档风格和 CLI 约定，但不共享会阻碍独立安装的实现。
@@ -190,7 +190,7 @@ v0.1 承诺：**Llama 系 + TinyLlama + Qwen2.5 的 DoLa/CAA/CAD/CoVe**；ITI �
 - `generate_vectors.py` 对每个 layer 收集正/负样本最后 token 的 residual stream，
   计算 `mean(pos - neg)` 得到层向量；`prompting_with_steering.py` 在 residual stream
   加 `multiplier * vector`。
-- 仓库自带 `hallucination` 行为数据（1000 generate / 50 test），适合做首个 demo。
+- 仓库自带 `hallullm` 行为数据（1000 generate / 50 test），适合做首个 demo。
 - **复用边界**：MIT，可参考/改编并保留版权声明；实现上仍独立，避免绑定 Llama-2 wrapper。
 
 **ITI**
@@ -233,7 +233,7 @@ v0.1 承诺：**Llama 系 + TinyLlama + Qwen2.5 的 DoLa/CAA/CAD/CoVe**；ITI �
 ### 4.1 目录
 
 ```text
-hallucination.mitigation/
+hallullm.mitigation/
   pyproject.toml
   README.md
   CHANGELOG.md
@@ -283,7 +283,7 @@ hallucination.mitigation/
     iti_llama2_7b.yaml
     cove_openai_gpt4o_mini.yaml
     cove_vllm_qwen.yaml
-  src/hallucination.mitigation/
+  src/hallullm.mitigation/
     __init__.py
     __main__.py
     _version.py
@@ -363,7 +363,7 @@ hallucination.mitigation/
 
 ```toml
 [project]
-name = "hallucination-mitigation"
+name = "hallullm-mitigation"
 version = "0.1.0"
 description = "One-click inference-time hallucination mitigation: DoLa, CAD, CAA, ITI and CoVe."
 requires-python = ">=3.10"
@@ -377,12 +377,12 @@ iti = ["scikit-learn>=1.3"]
 openai = ["openai>=1.0"]
 datasets = ["datasets>=2.18"]
 quant = ["bitsandbytes>=0.43"]
-detect = ["hallucination-detection>=0.3"]
+detect = ["hallullm-detection>=0.3"]
 plots = ["matplotlib>=3.8"]
 dev = ["pytest>=8.0", "pytest-cov>=5.0", "ruff>=0.5", "mypy>=1.10", "build>=1.2", "twine>=5.0", "pre-commit>=3.7"]
 docs = ["mkdocs-material>=9.5", "mkdocstrings[python]>=0.25"]
 all = [
-  "hallucination-mitigation[hf,pca,openai,datasets,plots,dev,docs]",
+  "hallullm-mitigation[hf,pca,openai,datasets,plots,dev,docs]",
   "bitsandbytes>=0.43",
 ]
 ```
@@ -401,7 +401,7 @@ all = [
 ### 5.1 `Mitigator`
 
 ```python
-from hallucination.mitigation import Mitigator
+from hallullm.mitigation import Mitigator
 
 m = Mitigator(
     preset="caa_tinyllama",      # 或 method="caa" + model=...
@@ -957,58 +957,58 @@ r = LLM_revise(q, r0, {(q_i, A_i)})            # 修订稿
 ### 8.1 命令总览
 
 ```bash
-hallucination-mitigation --version
-hallucination-mitigation doctor
-hallucination-mitigation list-methods
-hallucination-mitigation list-presets
+hallullm-mitigation --version
+hallullm-mitigation doctor
+hallullm-mitigation list-methods
+hallullm-mitigation list-presets
 
 # S0：安装冒烟（不计入最终验收）
-hallucination-mitigation demo --offline
+hallullm-mitigation demo --offline
 
 # R1：Hugging Face Hub 真实模型（首次下载）
-hallucination-mitigation run --method dola \
+hallullm-mitigation run --method dola \
   --model Qwen/Qwen2.5-1.5B-Instruct --device cuda --dtype bfloat16 \
   --prompt "请介绍蓝鲸的食性。"
 
 # R2：本地模型目录（断网）
-hallucination-mitigation run --method cad \
+hallullm-mitigation run --method cad \
   --model /models/Qwen2.5-1.5B-Instruct --local-files-only \
   --context "阿根廷在 1978、1986 和 2022 年赢得了世界杯。" \
   --prompt "阿根廷赢过多少次世界杯？"
 
 # R3：拟合 + 真实运行
-hallucination-mitigation fit-steering --method caa \
+hallullm-mitigation fit-steering --method caa \
   --model Qwen/Qwen2.5-1.5B-Instruct \
   --data examples/data/hallucination_pairs_demo.jsonl --out runs/caa.npz
-hallucination-mitigation run --method caa \
+hallullm-mitigation run --method caa \
   --model Qwen/Qwen2.5-1.5B-Instruct --steering runs/caa.npz \
   --prompt "请介绍蓝鲸的食性。"
 
-hallucination-mitigation fit-iti --model meta-llama/Llama-2-7b-chat-hf \
+hallullm-mitigation fit-iti --model meta-llama/Llama-2-7b-chat-hf \
   --dataset truthfulqa_mc2 --out runs/iti.npz
-hallucination-mitigation run --method iti --model meta-llama/Llama-2-7b-chat-hf \
+hallullm-mitigation run --method iti --model meta-llama/Llama-2-7b-chat-hf \
   --probe runs/iti.npz --prompt "..."
 
 # R4：真实模型 API（仅 CoVe）
 export OPENAI_API_KEY="sk-..."
-hallucination-mitigation run --method cove --backend openai \
+hallullm-mitigation run --method cove --backend openai \
   --model gpt-4o-mini --api-base https://api.openai.com/v1 \
   --prompt "请介绍蓝鲸的食性。"
 
 # OpenAI-compatible：vLLM / Ollama / LM Studio / TGI
 export HM_API_KEY="local-key"
-hallucination-mitigation run --method cove --backend openai-compatible \
+hallullm-mitigation run --method cove --backend openai-compatible \
   --model Qwen/Qwen2.5-7B-Instruct \
   --api-base http://localhost:8000/v1 --api-key-env HM_API_KEY \
   --prompt "..."
 
 # R5：真实数据对比与评测
-hallucination-mitigation compare --model Qwen/Qwen2.5-1.5B-Instruct \
+hallullm-mitigation compare --model Qwen/Qwen2.5-1.5B-Instruct \
   --methods dola,cad,cove --context "..." --prompt "..."
-hallucination-mitigation benchmark --dataset truthfulqa_mc2 \
+hallullm-mitigation benchmark --dataset truthfulqa_mc2 \
   --model Qwen/Qwen2.5-1.5B-Instruct --methods dola,caa --limit 50 \
   --out runs/bench.md
-hallucination-mitigation benchmark --dataset nqswap \
+hallullm-mitigation benchmark --dataset nqswap \
   --model Qwen/Qwen2.5-1.5B-Instruct --methods cad --limit 50 \
   --out runs/cad_bench.md
 ```
@@ -1193,24 +1193,24 @@ CLI 参数 > 环境变量 > preset YAML > 方法默认值
 
 ```bash
 # HF Hub
-hallucination-mitigation run --method dola \
+hallullm-mitigation run --method dola \
   --model Qwen/Qwen2.5-1.5B-Instruct --device cuda --dtype bfloat16 \
   --prompt "请介绍蓝鲸的食性。"
 
 # 本地模型，断网
-hallucination-mitigation run --method cad \
+hallullm-mitigation run --method cad \
   --model /models/Qwen2.5-1.5B-Instruct --local-files-only \
   --context "阿根廷在 1978、1986 和 2022 年赢得了世界杯。" \
   --prompt "阿根廷赢过多少次世界杯？"
 
 # OpenAI API（仅 CoVe）
 export OPENAI_API_KEY="sk-..."
-hallucination-mitigation run --method cove --backend openai \
+hallullm-mitigation run --method cove --backend openai \
   --model gpt-4o-mini --prompt "请介绍蓝鲸的食性。"
 
 # 本地 vLLM（仅 CoVe）
 export HM_API_KEY="local-key"
-hallucination-mitigation run --method cove --backend openai-compatible \
+hallullm-mitigation run --method cove --backend openai-compatible \
   --model Qwen/Qwen2.5-7B-Instruct \
   --api-base http://localhost:8000/v1 --api-key-env HM_API_KEY \
   --prompt "请介绍蓝鲸的食性。"
@@ -1479,7 +1479,7 @@ M6 依赖 M1–M5 的接口稳定。
 ### A. 安装与环境
 
 - [ ] 干净 venv：`pip install dist/*.whl` 成功；
-- [ ] `hallucination-mitigation --version`、`doctor` 正常；
+- [ ] `hallullm-mitigation --version`、`doctor` 正常；
 - [ ] `doctor` 能识别 `[hf]`/`[iti]`/`[openai]`、CUDA、HF token、本地模型路径；
 - [ ] `demo --offline` 通过（仅冒烟，不计入最终验收）。
 

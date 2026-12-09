@@ -125,7 +125,7 @@ function createHarness({ parentIsSelf, search = '' }) {
 }
 
 const ROLES = {
-  toolkit: 'hallucination',
+  toolkit: 'hallullm',
   roles: [
     { role: 'default', title: '主模型', accepts: ['local_path', 'hf'], required: true,
       default: { source: 'hf', repo: 'Qwen/Qwen2.5-1.5B-Instruct' } },
@@ -147,7 +147,7 @@ async function testEmbeddedCopiesHubAndReportsBack(extraInit = {}) {
 
   const mount = new Element('div', { id: 'env-card' });
   registry.set('env-card', mount);
-  await harness.EnvCard.init(Object.assign({ toolkit: 'hallucination', mount, rolesUrl: 'api/env-card', validateUrl: '' }, extraInit));
+  await harness.EnvCard.init(Object.assign({ toolkit: 'hallullm', mount, rolesUrl: 'api/env-card', validateUrl: '' }, extraInit));
 
   const state = harness.EnvCard.state();
   const json = (value) => JSON.stringify(value); // vm 跨 realm 对象，用 JSON 对比
@@ -159,7 +159,7 @@ async function testEmbeddedCopiesHubAndReportsBack(extraInit = {}) {
   // 非 default 角色用清单默认（hub 无对应公共值）
   assert.equal(json(state.models.nli), json({ source: 'hf', repo: 'MoritzLaurer/mDeBERTa-v3-base-mnli-xnli' }));
   // 初始化即回传：hub.env 键 + postMessage
-  const hubEnv = JSON.parse(harness.store.get('hub.env.hallucination.v1'));
+  const hubEnv = JSON.parse(harness.store.get('hub.env.hallullm.v1'));
   assert.equal(hubEnv.env.device, 'cuda:1');
   assert.equal(hubEnv.roles.default.entry.path, '/data3/models/Qwen2.5-7B-Instruct');
   assert.equal(harness.posted.length, 1);
@@ -185,7 +185,7 @@ async function testEmbeddedChangePropagates() {
   assert.ok(selects.length >= 2, '应有设备与 dtype 两个下拉');
   selects[0].value = 'cuda:3';
   selects[0].dispatch('change', { target: { value: 'cuda:3' } });
-  const hubEnv = JSON.parse(harness.store.get('hub.env.hallucination.v1'));
+  const hubEnv = JSON.parse(harness.store.get('hub.env.hallullm.v1'));
   assert.equal(hubEnv.env.device, 'cuda:3');
   assert.equal(harness.posted[0].common.device, 'cuda:3');
   // 无应用按钮：变更防抖后经 onChange 自动同步本章后端
@@ -198,7 +198,7 @@ async function testEmbeddedChangePropagates() {
 /* ---- 场景 C：standalone——上次使用值持久化，不写 hub 键、不 postMessage ---- */
 async function testStandalonePersistence() {
   const harness = createHarness({ parentIsSelf: true });
-  harness.store.set('envcard.hallucination.v1', JSON.stringify({
+  harness.store.set('envcard.hallullm.v1', JSON.stringify({
     env: { device: 'cuda:2', dtype: 'float16', seed: 3 },
     roles: { default: { entry: { source: 'local_path', path: '/data3/models/Last-Used' } } },
     collapsed: true,
@@ -206,14 +206,14 @@ async function testStandalonePersistence() {
   harness.fetchPayloads['api/env-card'] = ROLES;
   const mount = new Element('div', { id: 'env-card' });
   registry.set('env-card', mount);
-  await harness.EnvCard.init({ toolkit: 'hallucination', mount, rolesUrl: 'api/env-card', validateUrl: '' });
+  await harness.EnvCard.init({ toolkit: 'hallullm', mount, rolesUrl: 'api/env-card', validateUrl: '' });
 
   const state = harness.EnvCard.state();
   assert.equal(JSON.stringify(state.models.default), JSON.stringify({ source: 'local_path', path: '/data3/models/Last-Used' }));
   assert.equal(state.env.device, 'cuda:2');
   assert.equal(state.env.dtype, 'float16');
   assert.equal(state.env.seed, 3);
-  assert.equal(harness.store.get('hub.env.hallucination.v1'), undefined, 'standalone 不得写 hub.env 键');
+  assert.equal(harness.store.get('hub.env.hallullm.v1'), undefined, 'standalone 不得写 hub.env 键');
 }
 
 function findMount(harness) {
@@ -240,7 +240,7 @@ async function testSnapshotHintFollowsRepo() {
   harness.fetchPayloads['api/models/resolve?repo=org%2Fmodel'] = { repo: 'org/model', local: false, target: '/data3/models/org/model' };
   const mount = new Element('div', { id: 'env-card' });
   registry.set('env-card', mount);
-  await harness.EnvCard.init({ toolkit: 'hallucination', mount, rolesUrl: 'api/env-card', validateUrl: '' });
+  await harness.EnvCard.init({ toolkit: 'hallullm', mount, rolesUrl: 'api/env-card', validateUrl: '' });
   await flush();
 
   const hints = () => collect(mount, (node) => node.className === 'ec-hint');
@@ -294,11 +294,11 @@ async function testCopyHappensOnlyOnce({ search, serverId, savedServerId, hubMod
     collapsed: false,
   };
   if (savedServerId !== undefined) saved.server = savedServerId;
-  harness.store.set('envcard.hallucination.v1', JSON.stringify(saved));
+  harness.store.set('envcard.hallullm.v1', JSON.stringify(saved));
 
   const mount = new Element('div', { id: 'env-card' });
   registry.set('env-card', mount);
-  await harness.EnvCard.init({ toolkit: 'hallucination', mount, rolesUrl: 'api/env-card', validateUrl: '' });
+  await harness.EnvCard.init({ toolkit: 'hallullm', mount, rolesUrl: 'api/env-card', validateUrl: '' });
   const state = JSON.parse(JSON.stringify(harness.EnvCard.state()));
   assert.equal(state.models.default.repo || state.models.default.path, expect.model);
   assert.equal(state.env.device, expect.device);
@@ -306,7 +306,7 @@ async function testCopyHappensOnlyOnce({ search, serverId, savedServerId, hubMod
   // NLI 是本章自己的选择：除了 hub「重置」之外都保留
   assert.equal(state.models.nli.path || state.models.nli.repo, expect.nli);
   // 保存本次服务启动标识：下次加载据此判断服务是否重启过
-  assert.equal(JSON.parse(harness.store.get('envcard.hallucination.v1')).server, serverId === undefined ? null : String(serverId));
+  assert.equal(JSON.parse(harness.store.get('envcard.hallullm.v1')).server, serverId === undefined ? null : String(serverId));
 }
 
 async function testCopyOnlyOnceScenarios() {

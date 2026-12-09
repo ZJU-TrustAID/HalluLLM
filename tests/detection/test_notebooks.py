@@ -33,6 +33,6 @@ def test_real_backend_notebooks_are_complete_and_opt_in():
         assert "结果解读与限制" in markdown
         code_cells = [cell for cell in notebook["cells"] if cell["cell_type"] == "code"]
         code_text = "\n".join("".join(cell["source"]) for cell in code_cells)
-        assert "LOCAL_" in code_text or "OPENAI_API_KEY" in code_text
+        assert "LOCAL_" in code_text or "OPENAI_API_KEY" in code_text or "MODEL =" in code_text
         assert all(isinstance(cell["outputs"], list) for cell in code_cells)
         assert all(cell["execution_count"] is None for cell in code_cells)

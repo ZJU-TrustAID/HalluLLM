@@ -8,11 +8,10 @@ import subprocess
 import sys
 import threading
 import time
-from collections.abc import Callable
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 from urllib.parse import parse_qs, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,7 +23,7 @@ if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
 # HuggingFace 模型下载默认走镜像（已设置 HF_ENDPOINT 时不覆盖）；要赶在任何 transformers / huggingface_hub 导入之前。
-from hallucination import model_paths  # noqa: E402
+from hallullm import model_paths  # noqa: E402
 
 model_paths.use_default_hf_endpoint()
 
@@ -34,8 +33,8 @@ import presets_mitigation
 from lang import LANGUAGES, env_lang, request_lang, tr, use_request_lang
 from real_backend import REAL
 
-# 章节前端的独立版本号（与 pyproject.toml、src/hallucination/_version.py、
-# 根 versions.json、CHANGELOG.md 同步；见 hallucination/RELEASE.md）。
+# 章节前端的独立版本号（与 pyproject.toml、src/hallullm/_version.py、
+# 根 versions.json、CHANGELOG.md 同步；见 HalluLLM/RELEASE.md）。
 DEMO_VERSION = "1.0.2"
 
 # 本次服务启动的时刻：页面环境卡片据此识别「章节服务重新启动了」，只在这时重新复制 hub 公共参数
@@ -206,7 +205,7 @@ def handle_method(payload: dict[str, Any]) -> dict[str, Any]:
 
 
 class DemoHandler(BaseHTTPRequestHandler):
-    server_version = f"HallucinationDemo/{DEMO_VERSION}"
+    server_version = f"HalluLLM/{DEMO_VERSION}"
 
     def _json(self, status: int, body: Any) -> None:
         encoded = json.dumps(_sanitize_json(body), ensure_ascii=False).encode("utf-8")
@@ -272,7 +271,7 @@ class DemoHandler(BaseHTTPRequestHandler):
             # languages / default_lang：独立启动的页面据此确定默认语言（ENGLISH_VERSION.md §3.4）
             self._json(HTTPStatus.OK, {
                 "ok": True,
-                "service": "hallucination-demo",
+                "service": "hallullm-demo",
                 "version": DEMO_VERSION,
                 "languages": list(LANGUAGES),
                 "default_lang": env_lang(),
@@ -283,7 +282,7 @@ class DemoHandler(BaseHTTPRequestHandler):
             self._json(HTTPStatus.OK, tutorial_catalog.catalog_payload())
             return
         if path == "/api/env-card":
-            self._json(HTTPStatus.OK, {"toolkit": "hallucination", "roles": env_card_roles()})
+            self._json(HTTPStatus.OK, {"toolkit": "hallullm", "roles": env_card_roles()})
             return
         relative = "index.html" if path in {"", "/"} else path.removeprefix("/")
         file_path = (STATIC / relative).resolve()
@@ -316,7 +315,7 @@ class DemoHandler(BaseHTTPRequestHandler):
             self._json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
             return
         install_id = str(payload.get("install_id") if isinstance(payload, dict) else "")
-        result = _run_one_click_update("hallucination", install_id)
+        result = _run_one_click_update("hallullm", install_id)
         if not result.get("ok"):
             status = HTTPStatus.CONFLICT if result.get("error") in {
                 "WORKTREE_DIRTY", "UPDATE_IN_PROGRESS", "WRONG_BRANCH", "WRONG_REMOTE",
@@ -564,11 +563,11 @@ def handle_real(action: str, payload: dict[str, Any]) -> dict[str, Any]:
 
 
 def main() -> None:
-    host = os.environ.get("HALLUCINATION_DEMO_HOST", "127.0.0.1")
-    port = int(os.environ.get("HALLUCINATION_DEMO_PORT", "8765"))
+    host = os.environ.get("HALLULLM_DEMO_HOST", "127.0.0.1")
+    port = int(os.environ.get("HALLULLM_DEMO_PORT", "8765"))
     _apply_hub_config()
     server = ThreadingHTTPServer((host, port), DemoHandler)
-    print(f"Hallucination demo running at http://{host}:{port}（轻服务模式：每次真实调用在独立子进程加载模型）")
+    print(f"HalluLLM demo running at http://{host}:{port}（轻服务模式：每次真实调用在独立子进程加载模型）")
     try:
         server.serve_forever()
     except KeyboardInterrupt:
@@ -581,7 +580,7 @@ def main() -> None:
 
 def _apply_hub_config() -> None:
     """Pre-configure model/device/aux sources from the hub-rendered config file."""
-    config_path = os.environ.get("HALLUCINATION_DEMO_CONFIG")
+    config_path = os.environ.get("HALLULLM_DEMO_CONFIG")
     if not config_path:
         return
     try:

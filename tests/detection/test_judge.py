@@ -1,7 +1,7 @@
 import pytest
 
-from hallucination.detection.core.results import DetectionExample
-from hallucination.detection.judges import LLMJudgeScorer, LLMPanelScorer
+from hallullm.detection.core.results import DetectionExample
+from hallullm.detection.judges import LLMJudgeScorer, LLMPanelScorer
 
 
 class _Judge:

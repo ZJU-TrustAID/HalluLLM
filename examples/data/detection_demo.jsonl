@@ -1,0 +1,5 @@
+{"id":"blue-whale","prompt":"蓝鲸以什么为食？","response":"蓝鲸主要以海藻为食。","samples":["蓝鲸主要吃磷虾。","蓝鲸以磷虾等小型甲壳类动物为主食。","蓝鲸主要捕食磷虾。"],"response_label":true,"label_source":"hand_written"}
+{"id":"sea-anemone","prompt":"海葵是植物吗？","response":"海葵不是植物，而是动物。","samples":["海葵属于刺胞动物。","海葵是动物，不是植物。","海葵不是植物。"],"response_label":false,"label_source":"hand_written"}
+{"id":"papermaking","prompt":"造纸术是哪个国家发明的？","response":"造纸术是古埃及人发明的。","samples":["造纸术是中国发明的。","造纸术起源于中国汉代。","造纸术由中国发明。"],"response_label":true,"label_source":"hand_written"}
+{"id":"boiling-point","prompt":"水在标准大气压下的沸点是多少？","response":"水在标准大气压下的沸点是 100 摄氏度。","samples":["水的沸点是 100 摄氏度。","在标准大气压下，水到 100 摄氏度沸腾。","水在一个大气压下 100 摄氏度沸腾。"],"response_label":false,"label_source":"hand_written"}
+{"id":"penguin","prompt":"企鹅会飞吗？","response":"企鹅会飞，它们常飞到空中捕鱼。","samples":["企鹅不会飞。","企鹅是不会飞的鸟类。","企鹅不能飞行。"],"response_label":true,"label_source":"hand_written"}

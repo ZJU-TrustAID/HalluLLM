@@ -1,7 +1,7 @@
-# 幻觉缓解工具包（hallucination.mitigation）实施计划
+# 幻觉缓解工具包（hallullm.mitigation）实施计划
 
 > 目标：把 `book.md` 推理层面缓解部分的三种代表性方法——DoLa、ITI、CAD——做成与
-> `hallucination.detection` 风格一致的 Python 工具包：一个 `Mitigator` 门面、一条 CLI、
+> `hallullm.detection` 风格一致的 Python 工具包：一个 `Mitigator` 门面、一条 CLI、
 > 一组可复现的 preset，以及可检查的中间轨迹。
 >
 > 本计划基于 2026-10-25 对三个官方仓库的检索与源码审阅（commit 见 §3）。
@@ -18,7 +18,7 @@
 | 模型 | 本地 Hugging Face causal LM，Llama 系优先；单机单卡/CPU，batch=1 |
 | 输入 | `prompt`；CAD 额外需要 `context` |
 | 输出 | baseline 与 mitigated 两段文本、逐 token/逐层干预轨迹、耗时与显存、告警 |
-| 调用 | `Mitigator(...).mitigate(...)` 与 `hallucination-mitigation` CLI |
+| 调用 | `Mitigator(...).mitigate(...)` 与 `hallullm-mitigation` CLI |
 | 评测 | baseline vs mitigated 对比；TruthfulQA-MC2、NQ-Swap、CNN-DM、自定义 JSONL |
 | 可复现 | 模型 revision、dtype、device、随机种子、包版本、方法参数全部写入结果 |
 
@@ -33,14 +33,14 @@
 
 ### 1.3 与检测包的关系
 
-`hallucination.detection` 与 `hallucination.mitigation` 是同一仓库下的两个独立
+`hallullm.detection` 与 `hallullm.mitigation` 是同一仓库下的两个独立
 distribution：
 
 ```text
-hallucination/
+HalluLLM/
   book.md
-  hallucination.detection/       # hallucination-detection，检测与风险报告
-  hallucination.mitigation/      # hallucination-mitigation，解码/激活干预
+  hallullm.detection/       # hallullm-detection，检测与风险报告
+  hallullm.mitigation/      # hallullm-mitigation，解码/激活干预
 ```
 
 - 不把 mitigation 逻辑塞进 detection 包；检测包保持“只检测、不改写”的边界。
@@ -135,7 +135,7 @@ ITI 改激活，CAD 改条件分布。工具包应把“共同部分”（模型
 ## 4. 包结构
 
 ```text
-hallucination.mitigation/
+hallullm.mitigation/
   pyproject.toml
   README.md
   IMPLEMENTATION_PLAN.md
@@ -148,7 +148,7 @@ hallucination.mitigation/
     dola_llama3_8b.yaml
     cad_llama3_8b.yaml
     iti_llama2_7b.yaml
-  src/hallucination.mitigation/
+  src/hallullm.mitigation/
     __init__.py                 # 延迟导入，未装 torch 也能 import
     api/
       mitigate.py               # Mitigator 门面
@@ -191,12 +191,12 @@ dependencies = ["numpy>=1.24", "pyyaml>=6.0"]
 hf = ["torch>=2.0", "transformers>=4.45", "accelerate>=0.30"]
 iti = ["scikit-learn>=1.4"]        # 探针拟合
 quant = ["bitsandbytes>=0.43"]     # 4-bit，可选
-detect = ["hallucination-detection>=0.3"]
+detect = ["hallullm-detection>=0.3"]
 dev = ["pytest>=8.0"]
 all = [...]
 ```
 
-基础安装保持轻量；`import hallucination.mitigation` 不导入 torch。缺少 `[hf]` 时，
+基础安装保持轻量；`import hallullm.mitigation` 不导入 torch。缺少 `[hf]` 时，
 `doctor` 和 `list-methods` 仍可用，`run` 给出可操作的安装提示。
 
 ---
@@ -305,7 +305,7 @@ class MitigationResult:
 ### 6.1 Python API
 
 ```python
-from hallucination.mitigation import Mitigator
+from hallullm.mitigation import Mitigator
 
 # 1) DoLa：预设 + 一次调用；默认同时返回 baseline
 m = Mitigator(preset="dola_llama3_8b")
@@ -351,25 +351,25 @@ Mitigator(
 ### 6.2 CLI
 
 ```bash
-hallucination-mitigation doctor
-hallucination-mitigation list-methods
+hallullm-mitigation doctor
+hallullm-mitigation list-methods
 
 # 一条命令：加载模型 → baseline → DoLa → 报告
-hallucination-mitigation run --preset dola_llama3_8b \
+hallullm-mitigation run --preset dola_llama3_8b \
   --prompt "阿根廷赢过多少次世界杯？" --out runs/dola.md
 
 # CAD
-hallucination-mitigation run --method cad --model meta-llama/Meta-Llama-3-8B-Instruct \
+hallullm-mitigation run --method cad --model meta-llama/Meta-Llama-3-8B-Instruct \
   --context-file context.txt --prompt "阿根廷赢过多少次世界杯？" --alpha 0.5
 
 # 同一模型比较
-hallucination-mitigation compare --model ... --methods dola,cad \
+hallullm-mitigation compare --model ... --methods dola,cad \
   --prompt "..." --out runs/compare.md
 
 # ITI 拟合 + 运行
-hallucination-mitigation fit-iti --model meta-llama/Llama-2-7b-chat-hf \
+hallullm-mitigation fit-iti --model meta-llama/Llama-2-7b-chat-hf \
   --dataset truthfulqa_mc2 --top-k 48 --out probes/llama2_7b_truthfulqa.npz
-hallucination-mitigation run --method iti --model ... --probe probes/...npz --prompt ...
+hallullm-mitigation run --method iti --model ... --probe probes/...npz --prompt ...
 ```
 
 统一约定：
@@ -563,7 +563,7 @@ ITI 分两阶段：**拟合探针**与**推理干预**。
 
 ```json
 {
-  "format": "hallucination-mitigation/iti-probe/v1",
+  "format": "hallullm-mitigation/iti-probe/v1",
   "model": {
     "id": "meta-llama/Llama-2-7b-chat-hf",
     "revision": "...",
@@ -683,7 +683,7 @@ test split 只用于最终报告。这条与检测包的校准原则一致。
 
 ### v0.1 发布门槛
 
-1. `pip install -e ".[hf]"` 后，`hallucination-mitigation doctor` 正常；
+1. `pip install -e ".[hf]"` 后，`hallullm-mitigation doctor` 正常；
 2. `run --preset demo_tiny` 与 `run --preset tinyllama_chat` 都能出 baseline + mitigated；
 3. 三种方法至少各有一个真实模型 smoke；
 4. ITI 无 probe 时给出明确 `fit-iti` 指引，不静默使用随机方向；
@@ -847,7 +847,7 @@ Mitigator(method="caa", layer=13, multiplier=1.0)
 Mitigator(method="iti", probe="probes/llama2_7b.npz", alpha=15)
 
 # 先拟合一次
-hallucination-mitigation fit-steering \
+hallullm-mitigation fit-steering \
   --method caa --behavior hallucination --layers 8-20 \
   --data data/hallucination_pairs.jsonl --out steering/caa_llama3.pt
 ```

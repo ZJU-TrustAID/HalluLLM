@@ -2,12 +2,12 @@ from __future__ import annotations
 
 import pytest
 
-from hallucination.mitigation.core.errors import (
+from hallullm.mitigation.core.errors import (
     BackendError,
     ConfigError,
     UnsupportedModelError,
 )
-from hallucination.mitigation.core.model_config import ModelConfig
+from hallullm.mitigation.core.model_config import ModelConfig
 
 
 def test_api_backend_rejects_whitebox_method() -> None:

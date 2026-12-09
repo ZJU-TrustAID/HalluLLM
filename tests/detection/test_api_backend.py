@@ -2,14 +2,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from hallucination.detection.backends.api import (
+from hallullm.detection.backends.api import (
     OpenAIChatBackend,
 )
-from hallucination.detection.core.results import DetectionExample
-from hallucination.detection.pipelines.whitebox_generation import (
+from hallullm.detection.core.results import DetectionExample
+from hallullm.detection.pipelines.whitebox_generation import (
     WhiteBoxGenerationPipeline,
 )
-from hallucination.detection.whitebox.p_true import PTrueScorer
+from hallullm.detection.whitebox.p_true import PTrueScorer
 
 
 class _FakeChatClient:
@@ -104,7 +104,7 @@ def test_p_true_falls_back_to_verbalized_when_ab_tokens_missing():
 
 
 def test_method_uses_injected_chat_backend():
-    from hallucination.detection import Detector
+    from hallullm.detection import Detector
 
     client = _FakeChatClient(logprob_entries=_token_entries())
     backend = OpenAIChatBackend("test-model", client=client)

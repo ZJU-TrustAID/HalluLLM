@@ -3,13 +3,13 @@ import math
 import numpy as np
 import pytest
 
-from hallucination.detection.blackbox.exact_match import ExactMatchConsistencyScorer
-from hallucination.detection.core.results import DetectionExample
-from hallucination.detection.whitebox.effective_rank import EffectiveRankScorer
-from hallucination.detection.whitebox.eigenscore import EigenScoreScorer
-from hallucination.detection.whitebox.entropy import TokenEntropyScorer
-from hallucination.detection.whitebox.token_probability import LNTPScorer, MTPScorer
-from hallucination.detection.whitebox.tokens import TokenFilter
+from hallullm.detection.blackbox.exact_match import ExactMatchConsistencyScorer
+from hallullm.detection.core.results import DetectionExample
+from hallullm.detection.whitebox.effective_rank import EffectiveRankScorer
+from hallullm.detection.whitebox.eigenscore import EigenScoreScorer
+from hallullm.detection.whitebox.entropy import TokenEntropyScorer
+from hallullm.detection.whitebox.token_probability import LNTPScorer, MTPScorer
+from hallullm.detection.whitebox.tokens import TokenFilter
 
 
 def test_token_filter_skips_special_tokens_for_mtp():

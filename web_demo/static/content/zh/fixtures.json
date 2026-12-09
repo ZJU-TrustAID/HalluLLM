@@ -1,5 +1,5 @@
 {
- "_comment": "离线演示后端的规则数据（hallucination.detection.backends.demo 的可传入规则）与证据语料；数值为教学设定，按语言各写一套",
+ "_comment": "离线演示后端的规则数据（hallullm.detection.backends.demo 的可传入规则）与证据语料；数值为教学设定，按语言各写一套",
  "nli": {
   "overlap_terms": [
    "磷虾",

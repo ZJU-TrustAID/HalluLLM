@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from hallucination.mitigation.core.prompt import build_cad_prompts, render_pair
+from hallullm.mitigation.core.prompt import build_cad_prompts, render_pair
 
 
 class FakeTokenizer:

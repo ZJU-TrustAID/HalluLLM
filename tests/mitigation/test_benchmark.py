@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import pytest
 
-from hallucination.mitigation.api.report import MitigationReport
-from hallucination.mitigation.evaluation import evaluate_records
-from hallucination.mitigation.evaluation.metrics import (
+from hallullm.mitigation.api.report import MitigationReport
+from hallullm.mitigation.evaluation import evaluate_records
+from hallullm.mitigation.evaluation.metrics import (
     contains_match,
     exact_match,
     normalize_text,

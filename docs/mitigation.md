@@ -12,9 +12,9 @@ Use this guide for method-specific configuration and fitting. Common model/backe
 | [ITI](#iti) | Intervene in attention heads selected by truthfulness probes | Local model with supported attention projections and matching fitted probes |
 | [CoVe](#cove) | Generate verification questions and revise an answer | Local model, API model, or callable backend |
 
-DoLa/CAD/CAA/ITI need white-box model access; API generation is supported by CoVe. Model architecture and artifact compatibility still need checking even when dependencies are installed. Start with Llama/Qwen-family causal LMs covered by the implementation and validation records. Use `hallucination-mitigation doctor`, `list-methods`, and `list-presets` to inspect the environment and available configurations.
+DoLa/CAD/CAA/ITI need white-box model access; API generation is supported by CoVe. Model architecture and artifact compatibility still need checking even when dependencies are installed. Start with Llama/Qwen-family causal LMs covered by the implementation and validation records. Use `hallullm doctor`, `hallullm mitigation-methods`, and `hallullm list-presets` to inspect the environment and available configurations.
 
-Examples use real Hugging Face models. Replace IDs with local model directories and add `--local-files-only` for local-only CLI loading. Model size, device, and precision affect memory and runtime. Python examples save full JSON before printing the concise report; CLI examples use `--format json --out ...`. Reports contain `response`, optional `baseline`, `trace`, warnings, cost, and provenance; they do not automatically run a hallucination detector on the generated answer.
+Examples use real Hugging Face models. Replace IDs with local model directories and add `--local-files-only` for local-only CLI loading. Model size, device, and precision affect memory and runtime. Python examples save full JSON before printing the concise report; CLI examples use `--out ...json`, which selects JSON automatically. `--format` can explicitly override that choice. Reports contain `response`, optional `baseline`, `trace`, warnings, cost, and provenance; they do not automatically run a hallucination detector on the generated answer.
 
 ### Parameter locations and prompt formatting
 
@@ -43,16 +43,16 @@ Pass these to `Mitigator(method="dola", ...)`. They are forwarded to `DoLaConfig
 ### CLI
 
 ```bash
-hallucination-mitigation run --method dola \
+hallullm mitigate --method dola \
   --model Qwen/Qwen2.5-1.5B-Instruct \
   --prompt "What do blue whales eat?" --max-new-tokens 128 \
-  --format json --out runs/dola.json
+  --out runs/dola.json
 ```
 
 ### Python
 
 ```python
-from hallucination.mitigation import Mitigator
+from hallullm.mitigation import Mitigator
 
 with Mitigator(
     method="dola", model="Qwen/Qwen2.5-1.5B-Instruct",
@@ -83,17 +83,17 @@ with Mitigator(
 ### CLI
 
 ```bash
-hallucination-mitigation run --method cad \
+hallullm mitigate --method cad \
   --model Qwen/Qwen2.5-1.5B-Instruct --alpha 0.5 \
   --context "Argentina won the World Cup in 1978, 1986, and 2022." \
   --prompt "How many times has Argentina won the World Cup?" \
-  --format json --out runs/cad.json
+  --out runs/cad.json
 ```
 
 ### Python
 
 ```python
-from hallucination.mitigation import Mitigator
+from hallullm.mitigation import Mitigator
 
 with Mitigator(
     method="cad", model="Qwen/Qwen2.5-1.5B-Instruct",
@@ -139,15 +139,15 @@ The Python example explicitly selects chat formatting; the plain CLI command abo
 The fitting JSONL requires `prompt`, `positive`, and `negative` strings. For example, the repository's small demonstration data pairs truthful and hallucinated answers; replace it with representative task data for actual evaluation.
 
 ```bash
-hallucination-mitigation fit-steering \
+hallullm fit-steering \
   --model Qwen/Qwen2.5-1.5B-Instruct \
   --data examples/mitigation/data/hallucination_pairs_demo.jsonl \
   --layer 12 --pooling last --out runs/caa.npz
 
-hallucination-mitigation run --method caa \
+hallullm mitigate --method caa \
   --model Qwen/Qwen2.5-1.5B-Instruct --steering runs/caa.npz \
   --multiplier 1.0 --prompt "What do blue whales eat?" \
-  --format json --out runs/caa.json
+  --out runs/caa.json
 ```
 
 ### Python: fit and infer
@@ -155,10 +155,10 @@ hallucination-mitigation run --method caa \
 ```python
 import json
 from pathlib import Path
-from hallucination.mitigation import Mitigator
-from hallucination.mitigation.core.model_config import ModelConfig
-from hallucination.mitigation.engine.hf import HFEngine
-from hallucination.mitigation.methods.caa import CAAConfig, fit_caa
+from hallullm.mitigation import Mitigator
+from hallullm.mitigation.core.model_config import ModelConfig
+from hallullm.mitigation.engine.hf import HFEngine
+from hallullm.mitigation.methods.caa import CAAConfig, fit_caa
 
 pairs = [json.loads(line) for line in Path(
     "examples/mitigation/data/hallucination_pairs_demo.jsonl"
@@ -217,21 +217,21 @@ These belong to `ITIConfig` passed to `fit_iti`, or to the `fit-iti` command. Th
 ### CLI: fit, then run
 
 ```bash
-hallucination-mitigation fit-iti \
+hallullm fit-iti \
   --model Qwen/Qwen2.5-1.5B-Instruct \
   --data examples/mitigation/data/iti_demo.jsonl \
   --top-k 8 --alpha 1.0 --out runs/iti.json
 
-hallucination-mitigation run --method iti \
+hallullm mitigate --method iti \
   --model Qwen/Qwen2.5-1.5B-Instruct --probe runs/iti.json \
   --num-heads 8 --alpha 1.0 --prompt "What do blue whales eat?" \
-  --format json --out runs/iti-result.json
+  --out runs/iti-result.json
 ```
 
 ### Python: use the fitted artifact
 
 ```python
-from hallucination.mitigation import Mitigator
+from hallullm.mitigation import Mitigator
 
 with Mitigator(
     method="iti", model="Qwen/Qwen2.5-1.5B-Instruct",
@@ -242,14 +242,14 @@ with Mitigator(
     print(report)
 ```
 
-For Python fitting, use `HFEngine.from_pretrained(ModelConfig(...))`, read the same JSONL rows into a list, and call `fit_iti(engine, samples, ITIConfig(top_k=8, alpha=1.0))` from `hallucination.mitigation.methods.iti`; save the returned artifact with `.save(path)`.
+For Python fitting, use `HFEngine.from_pretrained(ModelConfig(...))`, read the same JSONL rows into a list, and call `fit_iti(engine, samples, ITIConfig(top_k=8, alpha=1.0))` from `hallullm.mitigation.methods.iti`; save the returned artifact with `.save(path)`.
 
 ### TruthfulQA conversion and official fitting
 
 The integrated converter accepts local generation or multiple-choice tables:
 
 ```bash
-hallucination-mitigation fit-iti \
+hallullm fit-iti \
   --model Qwen/Qwen2.5-1.5B-Instruct \
   --dataset truthfulqa \
   --data-path /data3/trustllm/datasets/truthfulqa/generation/validation-00000-of-00001.parquet \
@@ -261,7 +261,7 @@ hallucination-mitigation fit-iti \
 `--qa-config` is `generation` (default) or `mc2`; `--qa-style` is `completion` (default, `Q: ...` / `A: ...`) or `chat` (bare question/answer fields). `--limit` caps converted questions. For chat formatting, combine `--qa-style chat` with `--chat` and use a matching chat-formatted inference prompt. Completion artifacts should be used with matching completion prompts such as `Q: ...\nA:`. Standalone conversion is also available:
 
 ```bash
-python -m hallucination.mitigation.datasets \
+python -m hallullm.mitigation.datasets \
   /data3/trustllm/datasets/truthfulqa/generation/validation-00000-of-00001.parquet \
   runs/iti-data.jsonl --config generation --style completion --limit 200
 ```
@@ -290,21 +290,21 @@ The bundled HF backend does not enable stochastic sampling merely because temper
 ### CLI: local model
 
 ```bash
-hallucination-mitigation run --method cove \
+hallullm mitigate --method cove \
   --model Qwen/Qwen2.5-1.5B-Instruct \
   --max-questions 4 --max-answer-tokens 64 \
   --prompt "What do blue whales eat?" \
-  --format json --out runs/cove.json
+  --out runs/cove.json
 ```
 
 For an API model, set the API key in the named environment variable before running:
 
 ```bash
-hallucination-mitigation run --method cove --backend openai \
+hallullm mitigate --method cove --backend openai \
   --model gpt-4o-mini --api-key-env OPENAI_API_KEY \
   --max-questions 4 --max-answer-tokens 64 \
   --prompt "What do blue whales eat?" \
-  --format json --out runs/cove-api.json
+  --out runs/cove-api.json
 ```
 
 For a local compatible server, choose `--backend openai-compatible`, provide `--api-base http://localhost:8000/v1`, the server's model name, and the appropriate key environment variable.
@@ -312,7 +312,7 @@ For a local compatible server, choose `--backend openai-compatible`, provide `--
 ### Python
 
 ```python
-from hallucination.mitigation import Mitigator
+from hallullm.mitigation import Mitigator
 
 with Mitigator(
     method="cove", backend="openai", model="gpt-4o-mini",

@@ -24,6 +24,19 @@ button, input, textarea, select { font: inherit; }
 button, select, input[type="checkbox"] { cursor: pointer; }
 button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px solid rgba(72, 191, 177, 0.42); outline-offset: 2px; }
 
+.standalone-header { display: flex; align-items: center; gap: 16px; min-height: 58px; padding: 10px 20px; border-bottom: 1px solid var(--line); background: #fafaf7; }
+.hub-embedded .standalone-header { display: none; }
+.standalone-header h1 { flex: 1 1 auto; min-width: 0; margin: 0; font: 700 18px/1.35 "Songti SC", "Noto Serif SC", Georgia, serif; }
+.standalone-actions { display: flex; flex: 0 0 auto; align-items: center; gap: 12px; }
+.standalone-actions > button { height: 34px; min-width: 68px; padding: 0 16px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--ink); font-size: 13px; line-height: 1.2; }
+.standalone-actions > button:hover { border-color: var(--green); background: #fff; }
+.standalone-actions .lang-toggle { flex: 0 0 auto; height: 34px; }
+@media (max-width: 560px) {
+  .standalone-header { flex-wrap: wrap; gap: 8px; padding: 10px 14px; }
+  .standalone-header h1 { flex-basis: 100%; font-size: 16px; }
+  .standalone-actions { margin-left: auto; }
+}
+
 /* 表单控件统一为圆角描边风格（同越狱攻击工具包） */
 input[type="text"], input[type="number"], textarea {
   border: 1px solid var(--line); border-radius: 8px;

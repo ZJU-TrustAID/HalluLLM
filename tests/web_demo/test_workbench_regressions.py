@@ -249,7 +249,7 @@ def test_mitigation_uses_the_matching_chat_format(monkeypatch, method):
     pytest.importorskip("torch")
     import worker
 
-    import hallucination.mitigation
+    import hallullm.mitigation
 
     captured = {}
 
@@ -269,7 +269,7 @@ def test_mitigation_uses_the_matching_chat_format(monkeypatch, method):
                 method=method, baseline="base", response="answer", trace={}, warnings=[]
             )
 
-    monkeypatch.setattr(hallucination.mitigation, "Mitigator", Mitigator)
+    monkeypatch.setattr(hallullm.mitigation, "Mitigator", Mitigator)
     ctx = SimpleNamespace(
         backend=SimpleNamespace(tokenizer=Tokenizer(), device="cpu"),
         engine=object(),
@@ -330,7 +330,7 @@ def test_probe_paths_resolve_against_toolkit_root():
 def test_mitigate_normalizes_relative_probe_path(monkeypatch):
     import worker
 
-    import hallucination.mitigation as mitigation_pkg
+    import hallullm.mitigation as mitigation_pkg
 
     captured: dict[str, object] = {}
 
@@ -362,7 +362,7 @@ def test_mitigate_returns_the_preset_shaped_result_boxes(monkeypatch):
     token_marks（逐词元标注，来自 trace 的逐步对照）、viz（过程步骤块）。"""
     import worker
 
-    import hallucination.mitigation as mitigation_pkg
+    import hallullm.mitigation as mitigation_pkg
 
     class WordTokenizer:
         vocabulary = ["Blue", "whales", "eat", "krill", "fish", "."]
@@ -425,7 +425,7 @@ def test_mitigate_names_special_tokens_in_the_trace(monkeypatch):
     词元 id 不变。"""
     import worker
 
-    import hallucination.mitigation as mitigation_pkg
+    import hallullm.mitigation as mitigation_pkg
 
     class Tokenizer:
         names = ["<s>", "a", "b", "<eos>"]

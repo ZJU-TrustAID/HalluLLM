@@ -5,9 +5,9 @@ import pytest
 pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
-from hallucination.mitigation.core.contracts import GenerationRequest
-from hallucination.mitigation.core.model_config import ModelConfig
-from hallucination.mitigation.engine.hf import HFEngine
+from hallullm.mitigation.core.contracts import GenerationRequest
+from hallullm.mitigation.core.model_config import ModelConfig
+from hallullm.mitigation.engine.hf import HFEngine
 from mitigation.test_engine_tiny import _build
 
 

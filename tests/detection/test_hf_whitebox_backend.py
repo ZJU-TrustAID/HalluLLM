@@ -2,7 +2,7 @@ import importlib.util
 
 import pytest
 
-from hallucination.detection.backends.hf_whitebox import HuggingFaceWhiteBoxBackend
+from hallullm.detection.backends.hf_whitebox import HuggingFaceWhiteBoxBackend
 
 
 def test_hf_backend_imports_without_optional_dependencies():

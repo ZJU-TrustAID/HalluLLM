@@ -1,8 +1,8 @@
 import pytest
 
-from hallucination.detection.backends.nli import NLIProbabilities
-from hallucination.detection.blackbox.cove import CoVeScorer
-from hallucination.detection.core.results import DetectionExample
+from hallullm.detection.backends.nli import NLIProbabilities
+from hallullm.detection.blackbox.cove import CoVeScorer
+from hallullm.detection.core.results import DetectionExample
 
 
 class _Backend:

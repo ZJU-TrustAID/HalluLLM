@@ -1,14 +1,14 @@
 import pytest
 
-from hallucination.detection.evaluation.metrics import binary_risk_metrics
+from hallullm.detection.evaluation.metrics import binary_risk_metrics
 
 
 def test_per_method_coverage_and_nested_export(tmp_path):
     import json
 
-    from hallucination.detection.core.results import DetectionResult, ScoreResult
-    from hallucination.detection.datasets.schema import DatasetRecord
-    from hallucination.detection.evaluation import BenchmarkRunner
+    from hallullm.detection.core.results import DetectionResult, ScoreResult
+    from hallullm.detection.datasets.schema import DatasetRecord
+    from hallullm.detection.evaluation import BenchmarkRunner
 
     class Pipeline:
         def detect(self, example):
@@ -45,18 +45,32 @@ def test_average_precision_matches_sklearn():
 def test_cli_local_dataset_exports_and_reports_empty_evaluation(tmp_path, capsys):
     import json
 
-    from hallucination.detection.cli import main
+    from hallullm.cli import main
 
     path = tmp_path / "labeled.jsonl"
     row = {"id": "1", "response": "answer", "samples": ["answer"], "response_label": False}
     path.write_text(json.dumps(row) + "\n")
-    prefix = tmp_path / "nested" / "report"
-    args = ["benchmark", "--method", "exact_match_consistency", "--dataset", "jsonl", "--dataset-path", str(path),
-            "--granularity", "response", "--out-prefix", str(prefix)]
+    output = tmp_path / "nested" / "report.json"
+    args = ["detect", "benchmark", "--method", "exact_match_consistency", "--dataset", str(path),
+            "--granularity", "response", "--out", str(output)]
     assert main(args) == 0
-    assert prefix.with_suffix(".json").exists()
-    assert prefix.with_suffix(".csv").exists()
+    assert output.exists()
+    assert not output.with_suffix(".csv").exists()
+    assert json.loads(output.read_text())["metadata"]["dataset_path"] == str(path)
     del row["response_label"]
     path.write_text(json.dumps(row) + "\n")
     assert main(args) == 2
     assert "no methods were evaluated" in capsys.readouterr().err
+
+
+def test_cli_out_cannot_replace_dataset(tmp_path, capsys):
+    from hallullm.cli import main
+
+    source = tmp_path / "answers.json"
+    source.write_text('[{"id":"1","response":"answer","response_label":false}]')
+    assert main([
+        "detect", "benchmark", "--dataset", str(source),
+        "--method", "exact_match_consistency", "--out", str(source),
+    ]) == 2
+    assert "must not overwrite the dataset" in capsys.readouterr().err
+    assert source.read_text().startswith('[{"id"')

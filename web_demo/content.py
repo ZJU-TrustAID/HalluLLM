@@ -8,7 +8,7 @@
 from __future__ import annotations
 
 import json
-from functools import cache
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -17,7 +17,7 @@ from lang import current_lang
 ROOT = Path(__file__).resolve().parent / "static" / "content"
 
 
-@cache
+@lru_cache(maxsize=None)
 def _load(language: str, name: str) -> dict[str, Any]:
     return json.loads((ROOT / language / f"{name}.json").read_text(encoding="utf-8"))
 

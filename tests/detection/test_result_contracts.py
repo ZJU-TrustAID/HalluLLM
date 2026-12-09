@@ -2,15 +2,15 @@ import math
 
 import pytest
 
-from hallucination.detection.blackbox.exact_match import (
+from hallullm.detection.blackbox.exact_match import (
     ExactMatchConsistencyScorer,
 )
-from hallucination.detection.core.results import (
+from hallullm.detection.core.results import (
     DetectionExample,
     UnitResult,
 )
-from hallucination.detection.pipelines.ensemble import DetectionPipeline
-from hallucination.detection.whitebox.token_probability import MTPScorer
+from hallullm.detection.pipelines.ensemble import DetectionPipeline
+from hallullm.detection.whitebox.token_probability import MTPScorer
 
 
 def test_pipeline_groups_single_signal_type():

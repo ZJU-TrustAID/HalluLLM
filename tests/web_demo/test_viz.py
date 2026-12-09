@@ -563,7 +563,7 @@ def test_p_true_verbalized_fallback_steps() -> None:
 
 
 def test_p_true_prompt_has_no_empty_brainstorm_header() -> None:
-    from hallucination.detection.whitebox.p_true import build_p_true_prompt
+    from hallullm.detection.whitebox.p_true import build_p_true_prompt
 
     assert "Brainstormed Answers" not in build_p_true_prompt("q", "a")
     assert "Brainstormed Answers:\ns1" in build_p_true_prompt("q", "a", ["s1"])

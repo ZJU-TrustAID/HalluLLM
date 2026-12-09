@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import pytest
 
-from hallucination.mitigation import Mitigator
-from hallucination.mitigation.backends.callable import CallableBackend
-from hallucination.mitigation.core.errors import UnsupportedModelError
+from hallullm.mitigation import Mitigator
+from hallullm.mitigation.backends.callable import CallableBackend
+from hallullm.mitigation.core.errors import UnsupportedModelError
 
 
 def test_mitigator_runs_cove_with_callable_backend() -> None:

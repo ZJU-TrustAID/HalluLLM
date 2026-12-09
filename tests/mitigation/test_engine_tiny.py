@@ -12,12 +12,12 @@ from tokenizers.models import WordLevel
 from tokenizers.pre_tokenizers import Whitespace
 from transformers import LlamaConfig, LlamaForCausalLM, PreTrainedTokenizerFast
 
-from hallucination.mitigation.core.artifacts import SteeringArtifact
-from hallucination.mitigation.core.contracts import GenerationRequest
-from hallucination.mitigation.engine.hf import HFEngine
-from hallucination.mitigation.methods.caa import CAAConfig, CAAMethod, fit_caa
-from hallucination.mitigation.methods.cad import CADConfig, CADMethod
-from hallucination.mitigation.methods.dola import DoLaConfig, DoLaMethod
+from hallullm.mitigation.core.artifacts import SteeringArtifact
+from hallullm.mitigation.core.contracts import GenerationRequest
+from hallullm.mitigation.engine.hf import HFEngine
+from hallullm.mitigation.methods.caa import CAAConfig, CAAMethod, fit_caa
+from hallullm.mitigation.methods.cad import CADConfig, CADMethod
+from hallullm.mitigation.methods.dola import DoLaConfig, DoLaMethod
 
 
 def _build() -> tuple[HFEngine, PreTrainedTokenizerFast]:

@@ -1,9 +1,9 @@
 import pytest
 
-from hallucination.detection.blackbox.response_cosine import (
+from hallullm.detection.blackbox.response_cosine import (
     ResponseCosineConsistencyScorer,
 )
-from hallucination.detection.core.results import DetectionExample
+from hallullm.detection.core.results import DetectionExample
 
 
 def _embedding(texts):

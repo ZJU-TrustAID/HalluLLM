@@ -1,7 +1,7 @@
 import pytest
 
-from hallucination.detection.backends.api import CallableLLMBackend
-from hallucination.detection.pipelines.short_answer import (
+from hallullm.detection.backends.api import CallableLLMBackend
+from hallullm.detection.pipelines.short_answer import (
     BlackBoxSamplingPipeline,
     build_blackbox_short_answer_pipeline,
 )

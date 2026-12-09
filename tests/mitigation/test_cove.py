@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-from hallucination.mitigation.backends.callable import CallableBackend
-from hallucination.mitigation.core.contracts import GenerationRequest
-from hallucination.mitigation.methods.cove import CoVeMethod, parse_questions
+from hallullm.mitigation.backends.callable import CallableBackend
+from hallullm.mitigation.core.contracts import GenerationRequest
+from hallullm.mitigation.methods.cove import CoVeMethod, parse_questions
 
 
 def test_parse_questions_numbered_list() -> None:

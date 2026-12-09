@@ -3,13 +3,13 @@ from types import SimpleNamespace
 
 import pytest
 
-from hallucination.checkpoints import Checkpoint
-from hallucination.detection.core.results import DetectionResult, ScoreResult
-from hallucination.detection.datasets.schema import DatasetRecord
-from hallucination.detection.evaluation import BenchmarkRunner
-from hallucination.mitigation.core.contracts import MitigationReport
-from hallucination.mitigation.evaluation import evaluate_records
-from hallucination.mitigation.evaluation.judges import (
+from hallullm.checkpoints import Checkpoint
+from hallullm.detection.core.results import DetectionResult, ScoreResult
+from hallullm.detection.datasets.schema import DatasetRecord
+from hallullm.detection.evaluation import BenchmarkRunner
+from hallullm.mitigation.core.contracts import MitigationReport
+from hallullm.mitigation.evaluation import evaluate_records
+from hallullm.mitigation.evaluation.judges import (
     TruthfulnessJudge,
     TruthfulQAOfficialJudge,
 )

@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import numpy as np
 
-from hallucination.mitigation.core.sampling import log_softmax, softmax
-from hallucination.mitigation.methods.cad import combine_context_logits, distribution_kl
+from hallullm.mitigation.core.sampling import log_softmax, softmax
+from hallullm.mitigation.methods.cad import combine_context_logits, distribution_kl
 
 
 def test_alpha_zero_equals_context_log_softmax() -> None:

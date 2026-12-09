@@ -1,9 +1,13 @@
-/* lang/zh.js —— hallucination 前端的中文词典（界面外壳文案；键集合与 en.js 一致）。
+/* lang/zh.js —— HalluLLM 前端的中文词典（界面外壳文案；键集合与 en.js 一致）。
  * 共享件（env-card.js、update.js）的文案在 lang/shared.js；教学内容在 content/zh/。 */
 window.UI_TEXT = window.UI_TEXT || {};
 window.UI_TEXT.zh = Object.assign(window.UI_TEXT.zh || {}, {
-  "app.page_title": "Signal Desk | 幻觉检测与缓解工作台",
-  "app.title": "幻觉检测与缓解工作台",
+  "app.page_title": "HalluLLM | 幻觉检测与缓解工作台",
+  "app.title": "HalluLLM",
+  "app.header_title": "HalluLLM 幻觉检测与缓解工具包",
+  "app.reset": "重置",
+  "app.reset.title": "重置当前工作台",
+  "app.reset.confirm": "重置会重新加载工作台，未保存的对话和结果将丢失。继续吗？",
 
   "mode.aria": "实验模式",
   "mode.choose": "模式选择",
