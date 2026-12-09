@@ -68,7 +68,7 @@ hallullm mitigate \
 
 ### Python 接口调用
 
-除了命令行，也可以直接在 Python 程序中调用 HalluLLM 工具包，对应的类为幻觉检测 \texttt{Detector} 和幻觉缓解 \texttt{Mitigator}。
+除了命令行，也可以直接在 Python 程序中调用 HalluLLM 工具包，对应的类为幻觉检测 `Detector` 和幻觉缓解 `Mitigator`。
 
 #### 幻觉检测
 
