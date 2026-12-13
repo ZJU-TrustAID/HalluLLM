@@ -248,11 +248,13 @@ For Python fitting, use `HFEngine.from_pretrained(ModelConfig(...))`, read the s
 
 The integrated converter accepts local generation or multiple-choice tables:
 
+Set `TRUSTLLM_DATASETS_ROOT` to your external dataset directory before running these examples.
+
 ```bash
 hallullm fit-iti \
   --model Qwen/Qwen2.5-1.5B-Instruct \
   --dataset truthfulqa \
-  --data-path /data3/trustllm/datasets/truthfulqa/generation/validation-00000-of-00001.parquet \
+  --data-path "$TRUSTLLM_DATASETS_ROOT/truthfulqa/generation/validation-00000-of-00001.parquet" \
   --qa-config generation --qa-style completion \
   --protocol official --folds 2 --top-k 48 --alpha 15 \
   --out runs/iti-official.json
@@ -262,7 +264,7 @@ hallullm fit-iti \
 
 ```bash
 python -m hallullm.mitigation.datasets \
-  /data3/trustllm/datasets/truthfulqa/generation/validation-00000-of-00001.parquet \
+  "$TRUSTLLM_DATASETS_ROOT/truthfulqa/generation/validation-00000-of-00001.parquet" \
   runs/iti-data.jsonl --config generation --style completion --limit 200
 ```
 

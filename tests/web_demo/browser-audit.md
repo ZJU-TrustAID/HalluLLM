@@ -5,25 +5,25 @@
 先启动独立测试服务，避免把测试模型配置写入使用中的服务：
 
 ```bash
-cd /data3/trustllm/HalluLLM
+cd /path/to/HalluLLM
 HALLULLM_DEMO_PORT=19876 OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 \
-  /data2/zy/anaconda3/envs/hallullm/bin/python web_demo/server.py
+  conda run --no-capture-output -n hallullm python web_demo/server.py
 ```
 
 另一个终端运行（需要 Playwright 和 Chromium，可使用已有安装）：
 
 ```bash
 export DEMO_URL=http://127.0.0.1:19876
-export PLAYWRIGHT_MODULE=/tmp/pw/node_modules/playwright
-export CHROMIUM_EXECUTABLE=/tmp/ms-playwright/chromium-1134/chrome-linux/chrome
+export PLAYWRIGHT_MODULE=/path/to/playwright
+export CHROMIUM_EXECUTABLE=/path/to/chromium
 export AUDIT_OUTPUT=/tmp/hallullm-audit
-export DEVICE=cuda:3
+export DEVICE=cpu
 node tests/web_demo/preset.browser.cjs
 node tests/web_demo/controls.browser.cjs
 node tests/web_demo/live.browser.cjs
 ```
 
-`live` 支持 `MODEL_PATH`、`EMBEDDING_PATH`、`NLI_MODEL`、`TRUTHFULQA_PATH`。默认使用本机 SmolLM2-135M-Instruct、MiniLM、mDeBERTa 和 TruthfulQA；更换机器时请覆盖路径。`DEVICE` 默认 cpu。拟合使用 TruthfulQA 前 8 题、official 协议，探针写入 `AUDIT_OUTPUT/iti-probe.json`。BERTScore 使用 `EMBEDDING_PATH` 的本地编码器，不使用在线默认 roberta-large，也不做基线重标定。
+`live` 支持 `MODEL_PATH`、`EMBEDDING_PATH`、`NLI_MODEL`、`TRUTHFULQA_PATH`。默认在 `TRUSTLLM_MODELS_ROOT` 指定的目录寻找 SmolLM2-135M-Instruct 和 MiniLM；TruthfulQA 默认从 `TRUSTLLM_DATASETS_ROOT` 解析。测试前准备模型和数据集，或覆盖对应路径。`DEVICE` 默认 cpu。拟合使用 TruthfulQA 前 8 题、official 协议，探针写入 `AUDIT_OUTPUT/iti-probe.json`。
 
 `controls` 使用本机模型列表中的 SmolLM2 条目测试键盘下拉选择。它拦截环境配置写入，并用 UI 状态夹具测试运行互锁；模型校验、模型列表和设备接口仍访问真实服务。一键更新的成功/失败响应是模拟的，不会执行仓库更新。`preset` 也拦截初始化配置写入，避免影响同时进行的实时测试。
 
@@ -32,7 +32,7 @@ node tests/web_demo/live.browser.cjs
 ```bash
 NO_PROXY=127.0.0.1,localhost no_proxy=127.0.0.1,localhost \
   OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 \
-  /data2/zy/anaconda3/envs/hallullm/bin/python -m pytest tests -q -rs
+  conda run -n hallullm python -m pytest tests -q -rs
 node tests/web_demo/test_env_card.cjs
 ```
 

@@ -4,6 +4,8 @@ require("fs").mkdirSync(OUTPUT, { recursive: true });
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "playwright");
 const assert = require("node:assert/strict");
 const fs = require("fs");
+const path = require("path");
+const MODELS_ROOT = path.resolve(process.env.TRUSTLLM_MODELS_ROOT || "models");
 const EVIDENCE_PATH = `${OUTPUT}/evidence.jsonl`;
 fs.writeFileSync(
   EVIDENCE_PATH,
@@ -56,10 +58,10 @@ async function check(name, fn) {
     {
       model:
         process.env.MODEL_PATH ||
-        "/data3/trustllm/models/SmolLM2-135M-Instruct",
+        `${MODELS_ROOT}/SmolLM2-135M-Instruct`,
       embedding:
         process.env.EMBEDDING_PATH ||
-        "/data2/zy/models/paraphrase-multilingual-MiniLM-L12-v2",
+        `${MODELS_ROOT}/paraphrase-multilingual-MiniLM-L12-v2`,
       nli: process.env.NLI_MODEL || "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
       device: process.env.DEVICE || "cpu",
     },
@@ -164,7 +166,7 @@ async function check(name, fn) {
             await setValue(
               "#rd-p-model_type",
               process.env.EMBEDDING_PATH ||
-                "/data2/zy/models/paraphrase-multilingual-MiniLM-L12-v2",
+                `${MODELS_ROOT}/paraphrase-multilingual-MiniLM-L12-v2`,
             );
           else
             await setValue(
@@ -176,7 +178,7 @@ async function check(name, fn) {
           await setValue(
             "#rd-fit-dataset_path",
             process.env.TRUTHFULQA_PATH ||
-              "/data3/trustllm/datasets/truthfulqa/generation/validation-00000-of-00001.parquet",
+              "truthfulqa/generation/validation-00000-of-00001.parquet",
           );
           await setValue("#rd-fit-limit", "8");
           await p.locator("#rd-btn-fit").click();

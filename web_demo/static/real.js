@@ -62,7 +62,7 @@ const TABS = {
         params: { probe: { labelKey: "param.probe", type: "text", def: "runs/iti_probe.json" }, top_k: { label: "top_k", type: "int", def: 48 }, alpha: { label: "alpha", type: "float", def: 15.0 } },
         // 拟合专属参数（不随「开始缓解」上送）：数据集 → 一键拟合 probe → 自动回填上方路径
         fitParams: {
-          dataset_path: { labelKey: "param.dataset_path", type: "text", def: "/data3/trustllm/datasets/truthfulqa/generation/validation-00000-of-00001.parquet", rows: 2 },
+          dataset_path: { labelKey: "param.dataset_path", type: "text", def: "truthfulqa/generation/validation-00000-of-00001.parquet", rows: 2 },
           limit: { labelKey: "param.limit", type: "int", def: "" },
           // 官方设置固定为 generation + chat + official；折数/验证比例仍可调
           folds: { labelKey: "param.folds", type: "int", def: 2 },

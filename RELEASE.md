@@ -2,12 +2,10 @@
 
 This repository ships a single distribution, `HalluLLM`, containing
 both subpackages (`hallullm.detection`, `hallullm.mitigation`).
-Version source: `pyproject.toml` at the repository root. One version covers the
-whole toolkit; the CHANGELOG notes which subpackage changed.
+Version source: `src/hallullm/_version.py`. Keep `pyproject.toml`,
+`chapter.yaml`, `versions.json`, and the web demo version in sync.
 
-Tag scheme: `hallullm-vX.Y.Z` (component-prefixed, since this directory
-now lives in the trustllm-toolkit monorepo; keep the repository-root
-`versions.json` `hallullm` key in sync on every release). (The historical
+Tag scheme: `hallullm-vX.Y.Z` in the independent HalluLLM repository. (The historical
 `detection-v0.3.0` / `mitigation-v0.1.0` tags refer to the pre-merge
 two-package layout and are kept for history.)
 
@@ -22,8 +20,8 @@ python -m pytest tests
 
 ## Cutting a release
 
-1. Update `version` in `pyproject.toml`, `src/hallullm/_version.py`, and
-   `DEMO_VERSION` in `web_demo/server.py` (keep the three in sync).
+1. Update `__version__` in `src/hallullm/_version.py`, then sync
+   `pyproject.toml`, `chapter.yaml`, `versions.json` and `DEMO_VERSION` in `web_demo/server.py`.
 2. Move the CHANGELOG section from *Unreleased* to a dated section. The date
    is the day the tag is cut, even if the PyPI upload happens later.
 3. Build and validate locally:
@@ -34,12 +32,11 @@ python -m pytest tests
    python -m twine check dist/*
    ```
 
-4. Commit the version bump and changelog, update the `hallullm` key in
-   the repository-root `versions.json`, then tag:
+4. Commit the version bump and changelog, then tag:
 
    ```bash
-   git tag -a hallullm-v0.1.0 -m "HalluLLM 0.1.0"
-   git push origin main hallullm-v0.1.0
+   git tag -a hallullm-vX.Y.Z -m "HalluLLM X.Y.Z"
+   git push origin main hallullm-vX.Y.Z
    ```
 
 5. Upload to PyPI from a clean tree:

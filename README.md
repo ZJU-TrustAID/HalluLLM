@@ -11,6 +11,12 @@
 
 ## 工具包安装
 
+本章既可由 hub 首次点击“启动”时自动克隆、安装，也可独立克隆并执行 `bash setup.sh`。`web_demo/` 是独立前端入口；在本章目录执行 `conda run -n hallullm python web_demo/server.py` 可单独启动。前端中的一键更新只更新 HalluLLM 仓库，要求它是干净的 `main` 分支 Git 工作区。
+
+一键更新拉取新代码后，会在当前服务的 Python 环境中补装与 `setup.sh` 默认相同的依赖集合（可用 `HUB_EXTRAS` 覆盖），安装成功后才重启。失败时不会自动重启或回滚，日志保存在 Git 目录的 `trustllm-update-dependencies.log`；再次点击更新会重试安装，无需等待新的代码提交。依赖安装超时为 30 分钟。
+
+模型权重和外部数据集不随仓库下载。默认使用本章 `models/`、`datasets/`；与 hub 同级安装时，默认使用两者的共享目录。可用 `TRUSTLLM_MODELS_ROOT`、`TRUSTLLM_DATASETS_ROOT` 分别指定绝对目录。ITI 拟合表可在前端填写相对于数据集根目录的路径，例如 `truthfulqa/generation/validation-00000-of-00001.parquet`。预设模式所需的小型内容数据仍包含在本章仓库内。
+
 需要 Python 3.10 或更高版本，并预先安装 Conda。以下以 Python 3.11 环境为例，克隆仓库、创建并激活环境后安装全部运行与测试依赖：
 
 ```bash

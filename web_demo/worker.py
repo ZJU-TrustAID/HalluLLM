@@ -131,7 +131,7 @@ if str(SRC) not in sys.path:
 
 # HuggingFace 模型下载默认走镜像（已设置 HF_ENDPOINT 时不覆盖）。huggingface_hub 在导入时读取该变量，
 # 所以要赶在下面任何 transformers / huggingface_hub 导入之前。
-from hallullm.model_paths import use_default_hf_endpoint  # noqa: E402
+from hallullm.model_paths import dataset_path as resolve_dataset_path, use_default_hf_endpoint  # noqa: E402
 
 use_default_hf_endpoint()
 
@@ -1235,6 +1235,7 @@ def action_fit_iti(ctx: WorkerContext, payload: dict[str, Any]):
     probe_path = str(payload.get("probe") or "").strip()
     if not dataset_path:
         raise RealBackendError(tr("error.dataset_missing"))
+    dataset_path = str(resolve_dataset_path(dataset_path))
     if not probe_path:
         raise RealBackendError(tr("error.probe_missing"))
     target = _toolkit_path(probe_path)

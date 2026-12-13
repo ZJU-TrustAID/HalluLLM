@@ -26,6 +26,10 @@ pytest-of-*/
 
 # Local experiment outputs (SMOKE.md documents how to regenerate)
 runs/
+models/
+datasets/
+detection_report_*.json
+docs-archive/
 
 # Local book manuscript, not part of the toolkit
 book.md

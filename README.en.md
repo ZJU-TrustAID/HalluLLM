@@ -11,6 +11,12 @@ Detection methods include white-box signals (MTP, LNTP, token entropy, EigenScor
 
 ## Install the toolkit
 
+One-click updates install dependencies in the running service's Python environment after fetching new code, then restart only on success. Installation failures keep a log in the Git directory (`trustllm-update-dependencies.log`); clicking update again retries installation even without a new commit. The installer has a 30-minute timeout and does not roll back code or partially changed dependencies. The default extras match `setup.sh` and can be overridden with `HUB_EXTRAS`.
+
+The hub can clone and install this chapter on its first launch, or you can clone it separately and run `bash setup.sh`. The standalone frontend starts with `conda run -n hallullm python web_demo/server.py` from the chapter directory. Its update button updates only the HalluLLM Git repository and requires a clean `main` branch.
+
+Model weights and external datasets are not included. By default, standalone runs use this chapter's `models/` and `datasets/` directories; when installed beside `hub/`, they use the shared sibling directories. Set `TRUSTLLM_MODELS_ROOT` and `TRUSTLLM_DATASETS_ROOT` to override them. The ITI dataset field accepts a path relative to the dataset root, such as `truthfulqa/generation/validation-00000-of-00001.parquet`. Small preset replay data remains in this repository.
+
 Python 3.10 or newer and Conda are required. This example clones the repository, creates and activates a Python 3.11 environment, then installs all runtime and test dependencies:
 
 ```bash
@@ -118,7 +124,7 @@ python web_demo/server.py
 Open <http://127.0.0.1:8765>. You can switch between two modes on the page:
 
 - **Preset mode:** Explore built-in teaching scenarios and view method steps, results, and visualizations without loading a model.
-- **Live model:** Configure and call a real model, enter your own questions, select a detection or mitigation method, adjust parameters, and inspect detection results or compare answers before and after mitigation.
+- **Live Model:** Configure and call a real model, enter your own questions, select a detection or mitigation method, adjust parameters, and inspect detection results or compare answers before and after mitigation.
 
 See [web_demo/README.md](web_demo/README.md) for both modes and live-backend setup.
 

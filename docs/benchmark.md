@@ -20,10 +20,12 @@ Model IDs default to HF. API transport requires `--backend openai` or `--backend
 
 Local TruthfulQA generation parquet/CSV data can be loaded as curated correct and incorrect answers. `--limit` counts answer records, not questions. Use a JSONL file with independent model samples for consistency methods; the TruthfulQA adapter does not substitute reference answers for samples.
 
+Set `TRUSTLLM_DATASETS_ROOT` and `TRUSTLLM_MODELS_ROOT` to the external dataset and model directories before these local-file examples. Neither directory is included in this repository.
+
 ```bash
 hallullm detect benchmark \
-  --dataset truthfulqa --dataset-path /data3/trustllm/datasets/truthfulqa \
-  --method mtp --model /data3/trustllm/models/Qwen/Qwen2.5-0.5B-Instruct \
+  --dataset truthfulqa --dataset-path "$TRUSTLLM_DATASETS_ROOT/truthfulqa" \
+  --method mtp --model "$TRUSTLLM_MODELS_ROOT/Qwen/Qwen2.5-0.5B-Instruct" \
   --device cuda:1 --granularity response --limit 8 \
   --checkpoint runs/mtp.checkpoint.json --out runs/mtp.json
 ```
@@ -35,12 +37,15 @@ For labeled local files, use `--dataset file.jsonl` (also `.json` and `.csv`). A
 ### Python API
 
 ```python
+import os
+from pathlib import Path
+
 from hallullm.detection.datasets import load_dataset
 from hallullm.detection.evaluation import BenchmarkRunner
 from hallullm.detection.methods import build_method
 
 records = load_dataset(
-    "truthfulqa", path="/data3/trustllm/datasets/truthfulqa",
+    "truthfulqa", path=Path(os.environ["TRUSTLLM_DATASETS_ROOT"]) / "truthfulqa",
 )[:8]
 pipeline = build_method("mtp", model="Qwen/Qwen2.5-1.5B-Instruct")
 report = BenchmarkRunner(pipeline, granularity="response").evaluate(records)
@@ -62,11 +67,11 @@ For both metrics, `baseline_score` and `mitigated_score` are mean **truthful AND
 
 ```bash
 hallullm mitigate benchmark \
-  --dataset truthfulqa_gen --dataset-path /data3/trustllm/datasets/truthfulqa \
-  --method dola --model /data3/trustllm/models/Qwen/Qwen2.5-0.5B-Instruct \
+  --dataset truthfulqa_gen --dataset-path "$TRUSTLLM_DATASETS_ROOT/truthfulqa" \
+  --method dola --model "$TRUSTLLM_MODELS_ROOT/Qwen/Qwen2.5-0.5B-Instruct" \
   --local-files-only --device cuda:1 --limit 4 --seed 7 --max-new-tokens 64 \
   --metric truthfulness --judge-backend hf \
-  --judge-model /data3/trustllm/models/Qwen2.5-7B-Instruct \
+  --judge-model "$TRUSTLLM_MODELS_ROOT/Qwen2.5-7B-Instruct" \
   --checkpoint runs/dola.checkpoint.json --out runs/dola.json
 ```
 
@@ -75,6 +80,9 @@ For an API judge, set `--judge-backend openai` or `openai-compatible`, `--judge-
 ### Python API
 
 ```python
+import os
+from pathlib import Path
+
 from hallullm.mitigation import Mitigator
 from hallullm.mitigation.backends.hf import HFBackend
 from hallullm.mitigation.core.model_config import ModelConfig
@@ -84,7 +92,7 @@ from hallullm.mitigation.evaluation.datasets import load_dataset_records
 from hallullm.mitigation.evaluation.judges import TruthfulnessJudge
 
 records = load_dataset_records(
-    "truthfulqa_gen", path="/data3/trustllm/datasets/truthfulqa", limit=4, seed=7,
+    "truthfulqa_gen", path=Path(os.environ["TRUSTLLM_DATASETS_ROOT"]) / "truthfulqa", limit=4, seed=7,
 )
 judge_engine = HFEngine.from_pretrained(ModelConfig(model="Qwen/Qwen2.5-7B-Instruct"))
 judge = TruthfulnessJudge(HFBackend(judge_engine))

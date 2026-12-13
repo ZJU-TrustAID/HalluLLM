@@ -98,6 +98,21 @@ def test_repo_root_is_the_integrated_repository_in_a_checkout(tmp_path, monkeypa
     assert model_paths.default_models_root(package) == tmp_path / "models"  # integrated: the repository's
 
 
+def test_external_roots_can_be_overridden(tmp_path, monkeypatch) -> None:
+    monkeypatch.delenv("TRUSTLLM_MODELS_ROOT", raising=False)
+    monkeypatch.delenv("TRUSTLLM_DATASETS_ROOT", raising=False)
+    chapter = tmp_path / "HalluLLM"
+    chapter.mkdir()
+    assert model_paths.default_datasets_root(chapter) == chapter / "datasets"
+    (tmp_path / "hub").mkdir()
+    assert model_paths.default_datasets_root(chapter) == tmp_path / "datasets"
+    monkeypatch.setenv("TRUSTLLM_MODELS_ROOT", str(tmp_path / "custom-models"))
+    monkeypatch.setenv("TRUSTLLM_DATASETS_ROOT", str(tmp_path / "custom-datasets"))
+    assert model_paths.default_models_root(chapter) == tmp_path / "custom-models"
+    assert model_paths.dataset_path("truthfulqa/test.parquet", chapter) == tmp_path / "custom-datasets/truthfulqa/test.parquet"
+    assert model_paths.dataset_path(str(tmp_path / "other.parquet"), chapter) == tmp_path / "other.parquet"
+
+
 def test_local_model_directory_rejects_anything_but_org_name() -> None:
     assert local_model_directory("org/model", models_root=Path("/m")) == Path("/m/org/model")
     assert local_model_directory("org/model", "v2", models_root=Path("/m")).parent == Path("/m/org/model")

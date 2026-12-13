@@ -15,8 +15,7 @@ from typing import Any, Callable
 from urllib.parse import parse_qs, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
-REPO_ROOT = next((parent for parent in Path(__file__).resolve().parents if (parent / "versions.json").is_file()), ROOT.parent)
-UPDATE_SCRIPT = REPO_ROOT / "scripts" / "one_click_update.py"
+UPDATE_SCRIPT = ROOT / "scripts" / "one_click_update.py"
 SRC = ROOT / "src"
 STATIC = Path(__file__).resolve().parent / "static"
 if str(SRC) not in sys.path:
@@ -34,7 +33,7 @@ from lang import LANGUAGES, env_lang, request_lang, tr, use_request_lang
 from real_backend import REAL
 
 # 章节前端的独立版本号（与 pyproject.toml、src/hallullm/_version.py、
-# 根 versions.json、CHANGELOG.md 同步；见 HalluLLM/RELEASE.md）。
+# CHANGELOG.md 同步；见 RELEASE.md）。
 DEMO_VERSION = "1.0.2"
 
 # 本次服务启动的时刻：页面环境卡片据此识别「章节服务重新启动了」，只在这时重新复制 hub 公共参数
@@ -150,7 +149,7 @@ def _loopback_origin_ok(origin: str, host: str) -> bool:
 
 
 def _run_one_click_update(component: str, install_id: str) -> dict[str, Any]:
-    """Run the shared updater outside the HTTP server process."""
+    """Update this chapter checkout outside the HTTP server process."""
     if not UPDATE_SCRIPT.is_file():
         return {"ok": False, "error": "UPDATER_MISSING", "message": tr("error.updater_missing")}
     env = dict(os.environ)
@@ -158,11 +157,11 @@ def _run_one_click_update(component: str, install_id: str) -> dict[str, Any]:
     try:
         proc = subprocess.run(
             [sys.executable, str(UPDATE_SCRIPT), "--component", component, "--install-id", install_id],
-            cwd=str(REPO_ROOT),
+            cwd=str(ROOT),
             env=env,
             capture_output=True,
             text=True,
-            timeout=180,
+            timeout=2100,
         )
     except subprocess.TimeoutExpired:
         return {"ok": False, "error": "UPDATE_TIMEOUT", "message": tr("error.update_timeout")}

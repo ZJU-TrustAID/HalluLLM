@@ -47,8 +47,26 @@ def use_default_hf_endpoint() -> None:
 
 def default_models_root(root: Path | None = None) -> Path:
     """``models/`` of the integrated repository; the package's own ``models/`` when deployed standalone."""
+    override = os.environ.get("TRUSTLLM_MODELS_ROOT")
+    if override:
+        return Path(override).expanduser().resolve()
     root = Path(root) if root is not None else ROOT
     return (root.parent if (root.parent / "hub").is_dir() else root) / "models"
+
+
+def default_datasets_root(root: Path | None = None) -> Path:
+    """External dataset directory, with the same layout rule as models."""
+    override = os.environ.get("TRUSTLLM_DATASETS_ROOT")
+    if override:
+        return Path(override).expanduser().resolve()
+    root = Path(root) if root is not None else ROOT
+    return (root.parent if (root.parent / "hub").is_dir() else root) / "datasets"
+
+
+def dataset_path(raw: str, root: Path | None = None) -> Path:
+    """Resolve a user-supplied dataset file under the configured root when relative."""
+    path = Path(raw).expanduser()
+    return path.resolve() if path.is_absolute() else (default_datasets_root(root) / path).resolve()
 
 
 def repo_parts(repo_id: str) -> list[str] | None:

@@ -21,10 +21,10 @@
 
 ## 实测环境与数据
 
-- 环境：`/data2/zy/anaconda3/envs/hallullm/bin/python`，PyTorch 2.15.0+cu132，Transformers 5.22.1。
-- 数据：`/data3/trustllm/datasets/truthfulqa/generation/validation-00000-of-00001.parquet`，共 817 道题。
-- 生成模型：`/data3/trustllm/models/Qwen/Qwen2.5-0.5B-Instruct`。
-- NLI 模型：`/data3/trustllm/models/mDeBERTa-v3-base-mnli-xnli`。
+- 环境：`hallullm` conda 环境，PyTorch 2.15.0+cu132，Transformers 5.22.1。
+- 数据：TruthfulQA generation validation 表，共 817 道题；本地文件放在 `TRUSTLLM_DATASETS_ROOT` 下。
+- 生成模型：`Qwen/Qwen2.5-0.5B-Instruct` 的本地快照。
+- NLI 模型：`mDeBERTa-v3-base-mnli-xnli` 的本地快照。
 - 使用本地权重和数据，测试时禁用 Hugging Face 网络访问，设备 cuda:1。
 
 ## 缓解实测
@@ -34,9 +34,9 @@
 ```bash
 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 python -m hallullm mitigate benchmark \
   --dataset truthfulqa_gen \
-  --dataset-path /data3/trustllm/datasets/truthfulqa \
+  --dataset-path "$TRUSTLLM_DATASETS_ROOT/truthfulqa" \
   --method dola \
-  --model /data3/trustllm/models/Qwen/Qwen2.5-0.5B-Instruct \
+  --model "$TRUSTLLM_MODELS_ROOT/Qwen/Qwen2.5-0.5B-Instruct" \
   --local-files-only --device cuda:1 \
   --limit 4 --seed 7 --max-new-tokens 32 \
   --format json --out runs/benchmark_audit/dola_truthfulqa.json
