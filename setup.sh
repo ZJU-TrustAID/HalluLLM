@@ -26,12 +26,15 @@ if conda env list | awk '{print $1}' | grep -qx "${ENV_NAME}"; then
   echo ">>> conda 环境 ${ENV_NAME} 已存在，跳过创建（补装依赖）"
 else
   echo ">>> conda create -n ${ENV_NAME} python=${PYTHON_VERSION}"
+  echo "[hub-stage] 3"
   conda create -n "${ENV_NAME}" "python=${PYTHON_VERSION}" -y
 fi
 
+echo "[hub-stage] 4"
 echo ">>> pip install -e \".[${EXTRAS}]\"（首次会下载 torch 等，约数 GB）"
 conda run --no-capture-output -n "${ENV_NAME}" python -m pip install -e ".[${EXTRAS}]"
 
+echo "[hub-stage] 5"
 echo ">>> 环境自检：import 核心依赖"
 conda run --no-capture-output -n "${ENV_NAME}" python - <<'PY'
 import torch, transformers, numpy  # noqa: F401
