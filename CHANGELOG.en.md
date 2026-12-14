@@ -209,6 +209,10 @@ This is the English edition of `CHANGELOG.md`; the Chinese file stays the source
   between samples; SelfCheck-NLI judges each sentence of the main answer as the premise, it does
   not "take one sampled response as the reference".
 
+## [1.0.4] - 2026-12-14
+
+- 测试一键更新
+
 ## [1.0.3] - 2026-12-14
 
 - Report environment creation, package installation and validation to the Hub progress panel.

@@ -35,7 +35,7 @@ from real_backend import REAL
 
 # 章节前端的独立版本号（与 pyproject.toml、src/hallullm/_version.py、
 # CHANGELOG.md 同步；见 RELEASE.md）。
-DEMO_VERSION = "1.0.3"
+DEMO_VERSION = "1.0.4"
 
 # 本次服务启动的时刻：页面环境卡片据此识别「章节服务重新启动了」，只在这时重新复制 hub 公共参数
 STARTED_AT = time.time()
