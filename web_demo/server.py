@@ -20,6 +20,7 @@ SRC = ROOT / "src"
 STATIC = Path(__file__).resolve().parent / "static"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
+from hallullm import release_metadata
 
 # HuggingFace 模型下载默认走镜像（已设置 HF_ENDPOINT 时不覆盖）；要赶在任何 transformers / huggingface_hub 导入之前。
 from hallullm import model_paths  # noqa: E402
@@ -140,7 +141,7 @@ def validate_entry(entry: Any) -> dict[str, Any]:
 
 def _loopback_origin_ok(origin: str, host: str) -> bool:
     """Allow same-origin and loopback cross-port calls; reject web origins."""
-    if not origin:
+    if not origin or release_metadata.trusted_origin(origin):
         return True
     parsed = urlsplit(origin)
     if parsed.scheme not in ("http", "https") or not parsed.hostname:
@@ -251,6 +252,8 @@ class DemoHandler(BaseHTTPRequestHandler):
         self.end_headers()
 
     def do_GET(self) -> None:  # noqa: N802
+        if release_metadata.handle_metadata(self):
+            return
         path, query = self._begin()
         if path == "/api/models/local":
             self._json(HTTPStatus.OK, local_models())
