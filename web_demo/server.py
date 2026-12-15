@@ -31,6 +31,7 @@ import catalog as tutorial_catalog
 import presets_detection
 import presets_mitigation
 from lang import LANGUAGES, env_lang, request_lang, tr, use_request_lang
+from device_inventory import inventory as devices
 from real_backend import REAL
 
 # 章节前端的独立版本号（与 pyproject.toml、src/hallullm/_version.py、
@@ -79,23 +80,6 @@ def _check(check_id: str, ok: bool, detail: str = "") -> dict[str, Any]:
 def local_models() -> list[dict[str, str]]:
     """下拉候选：models/ 下的完整模型，含各章下载的 models/<org>/<name>（显示为 org/name）。"""
     return model_paths.local_models()
-
-
-def devices() -> dict[str, Any]:
-    """Standalone counterpart of the hub's lightweight device inventory."""
-    gpus = []
-    try:
-        result = subprocess.run(
-            ["nvidia-smi", "--query-gpu=index,name,memory.free,memory.total",
-             "--format=csv,noheader,nounits"], capture_output=True, text=True, timeout=5,
-        )
-        for line in result.stdout.splitlines():
-            index, name, free, total = (part.strip() for part in line.split(","))
-            gpus.append({"index": int(index), "name": name,
-                         "memory_free_mb": int(free), "memory_total_mb": int(total)})
-    except (OSError, ValueError, subprocess.TimeoutExpired):
-        pass
-    return {"gpus": gpus}
 
 
 def _snapshot_target(repo: str) -> Path | None:
