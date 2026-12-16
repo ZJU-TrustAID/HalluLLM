@@ -3,11 +3,10 @@ from __future__ import annotations
 
 import json
 import os
-from pathlib import Path
 import shutil
 import subprocess
 import sys
-
+from pathlib import Path
 
 CHAPTER = Path(__file__).resolve().parents[1]
 
@@ -42,7 +41,10 @@ def test_updater_fast_forwards_its_own_repository(tmp_path: Path) -> None:
         "import sys, json\nfrom pathlib import Path\n"
         f"Path({str(tmp_path / 'pip-args.json')!r}).write_text(json.dumps(sys.argv[1:]))\n"
     )
-    env = dict(os.environ, TRUSTLLM_UPDATE_REMOTE=str(remote), PYTHONPATH=str(fake_modules))
+    # Git for Windows may normalize the separators in a local clone URL.
+    origin = subprocess.check_output(["git", "remote", "get-url", "origin"], cwd=local, text=True).strip()
+    assert Path(origin).resolve() == remote.resolve()
+    env = dict(os.environ, TRUSTLLM_UPDATE_REMOTE=origin, PYTHONPATH=str(fake_modules))
     env.pop("HUB_EXTRAS", None)
     result = subprocess.run(
         [sys.executable, str(local / "scripts" / "one_click_update.py"), "--report-url", ""],

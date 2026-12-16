@@ -8,10 +8,11 @@ import subprocess
 import sys
 import threading
 import time
+from collections.abc import Callable
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 from urllib.parse import parse_qs, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -20,18 +21,19 @@ SRC = ROOT / "src"
 STATIC = Path(__file__).resolve().parent / "static"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
-from hallullm import release_metadata
-
 # HuggingFace 模型下载默认走镜像（已设置 HF_ENDPOINT 时不覆盖）；要赶在任何 transformers / huggingface_hub 导入之前。
-from hallullm import model_paths  # noqa: E402
+from hallullm import (
+    model_paths,  # noqa: E402
+    release_metadata,
+)
 
 model_paths.use_default_hf_endpoint()
 
 import catalog as tutorial_catalog
 import presets_detection
 import presets_mitigation
-from lang import LANGUAGES, env_lang, request_lang, tr, use_request_lang
 from device_inventory import inventory as devices
+from lang import LANGUAGES, env_lang, request_lang, tr, use_request_lang
 from real_backend import REAL
 
 # 章节前端的独立版本号（与 pyproject.toml、src/hallullm/_version.py、

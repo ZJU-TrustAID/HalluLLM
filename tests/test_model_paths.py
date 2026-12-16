@@ -113,12 +113,12 @@ def test_external_roots_can_be_overridden(tmp_path, monkeypatch) -> None:
     assert model_paths.dataset_path(str(tmp_path / "other.parquet"), chapter) == tmp_path / "other.parquet"
 
 
-def test_local_model_directory_rejects_anything_but_org_name() -> None:
-    assert local_model_directory("org/model", models_root=Path("/m")) == Path("/m/org/model")
-    assert local_model_directory("org/model", "v2", models_root=Path("/m")).parent == Path("/m/org/model")
+def test_local_model_directory_rejects_anything_but_org_name(tmp_path) -> None:
+    assert local_model_directory("org/model", models_root=tmp_path) == tmp_path / "org" / "model"
+    assert local_model_directory("org/model", "v2", models_root=tmp_path).parent == tmp_path / "org" / "model"
     for repo in ("model", "org/model/extra", "../model", "org/..", "", "a b/model"):
         with pytest.raises(ValueError):
-            local_model_directory(repo, models_root=Path("/m"))
+            local_model_directory(repo, models_root=tmp_path)
 
 
 def test_complete_requires_config_tokenizer_and_weights(tmp_path) -> None:
@@ -207,6 +207,7 @@ def test_paths_are_returned_untouched(tmp_path, monkeypatch, no_download) -> Non
     home = tmp_path / "home"
     home.mkdir()
     monkeypatch.setenv("HOME", str(home))  # expanduser is resolved without touching the real home
+    monkeypatch.setenv("USERPROFILE", str(home))
     assert resolve_model_path("~/my-model") == str(home / "my-model")
 
 

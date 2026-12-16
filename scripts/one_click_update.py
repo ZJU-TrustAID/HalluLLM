@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import argparse
 import ast
-import fcntl
 import json
 import os
 import re
@@ -25,6 +24,11 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 from typing import Any
+
+if os.name == "nt":
+    import msvcrt
+else:
+    import fcntl
 
 HERE = Path(__file__).resolve()
 DEFAULT_REPORT_URL = "https://trustllm.trustaid.net/api/toolkit/updates/"
@@ -130,11 +134,14 @@ def install_dependencies(root: Path, git_dir: Path) -> None:
         log.flush()
         try:
             process = subprocess.Popen(command, cwd=root, stdout=log,
-                                       stderr=subprocess.STDOUT, start_new_session=True)
+                                       stderr=subprocess.STDOUT, start_new_session=os.name != "nt")
             try:
                 code = process.wait(timeout=1800)
             except subprocess.TimeoutExpired:
-                os.killpg(process.pid, signal.SIGKILL)
+                if os.name == "nt":
+                    process.kill()
+                else:
+                    os.killpg(process.pid, signal.SIGKILL)
                 process.wait()
                 raise UpdateError("DEPENDENCY_INSTALL_TIMEOUT",
                                   f"依赖安装超过 30 分钟；未自动重启，请检查 {log_path} 后再次点击更新")
@@ -182,12 +189,14 @@ def run(component: str, install_id: str, report_url: str) -> dict[str, Any]:
     if not git_dir.is_absolute():
         git_dir = root / git_dir
     lock_path = git_dir / "trustllm-one-click-update.lock"
-    lock_file = None
-    try:
-        lock_file = lock_path.open("w", encoding="utf-8")
+    with lock_path.open("a+b") as lock_file:
         try:
-            fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError as exc:
+            if os.name == "nt":
+                lock_file.seek(0)
+                msvcrt.locking(lock_file.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except (BlockingIOError, PermissionError) as exc:
             raise UpdateError("UPDATE_IN_PROGRESS", "已有另一个更新正在进行，请稍后重试") from exc
 
         before = read_versions(root)
@@ -242,12 +251,6 @@ def run(component: str, install_id: str, report_url: str) -> dict[str, Any]:
             "versions": after,
             "report": report_result,
         }
-    finally:
-        if lock_file is not None:
-            try:
-                fcntl.flock(lock_file.fileno(), fcntl.LOCK_UN)
-            finally:
-                lock_file.close()
 
 
 def main() -> int:

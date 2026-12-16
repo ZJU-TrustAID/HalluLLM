@@ -48,7 +48,7 @@ def test_hub_method_and_model_source(tmp_path, monkeypatch):
     )
     assert seen["method"] == "mtp" and seen["model"] == "/models/test"
     assert "preset" not in seen
-    assert json.loads((tmp_path / "result.json").read_text())["data"]["method"] == "mtp"
+    assert json.loads((tmp_path / "result.json").read_text(encoding="utf-8"))["data"]["method"] == "mtp"
 
 
 def test_hub_benchmark_uses_nested_cli(tmp_path, monkeypatch):
@@ -73,7 +73,7 @@ def test_hub_benchmark_uses_nested_cli(tmp_path, monkeypatch):
 def test_frontend_manifest_has_methods_not_backend_presets():
     root = Path(__file__).parents[1]
     for name in ("chapter.yaml", "chapter.en.yaml"):
-        config = yaml.safe_load((root / name).read_text())
+        config = yaml.safe_load((root / name).read_text(encoding="utf-8"))
         keys = {p["key"] for p in config["params"]}
         assert "preset" not in keys and "bench_preset" not in keys
         assert {
@@ -99,7 +99,7 @@ def test_live_method_ids_match_public_registry():
     from hallullm.detection.methods import METHODS
 
     root = Path(__file__).parents[1]
-    code = (root / "web_demo/static/real.js").read_text()
+    code = (root / "web_demo/static/real.js").read_text(encoding="utf-8")
     assert "PRINCIPLE_KEYS" not in code
     for old in ("exact_match", "response_cosine", "semantic_entropy", "bertscore"):
         assert not re.search(r"\b" + old + r": \{ titleKey:", code)

@@ -114,11 +114,9 @@ class DemoNLIBackend:
             if (first in left and second in right) or (second in left and first in right):
                 return True
         for affirmative, negative in self.rules.polarity:
-
-            def claim(text: str) -> bool:
-                return affirmative in text and negative not in text
-
-            if claim(left) != claim(right):
+            left_claim = affirmative in left and negative not in left
+            right_claim = affirmative in right and negative not in right
+            if left_claim != right_claim:
                 return True
         return False
 

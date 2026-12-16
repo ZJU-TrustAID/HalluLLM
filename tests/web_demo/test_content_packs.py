@@ -25,7 +25,7 @@ for path in (str(WEB_DEMO), str(ROOT / "src"), str(ROOT / "scripts")):
         sys.path.insert(0, path)
 
 import build_demo_data  # noqa: E402
-import catalog  # noqa: E403
+import catalog  # noqa: E402
 from lang import use_request_lang  # noqa: E402
 
 CONTENT = WEB_DEMO / "static" / "content"
@@ -97,7 +97,7 @@ def _close(a, b) -> bool:
     if isinstance(a, dict) and isinstance(b, dict):
         return a.keys() == b.keys() and all(_close(a[k], b[k]) for k in a)
     if isinstance(a, list) and isinstance(b, list):
-        return len(a) == len(b) and all(_close(x, y) for x, y in zip(a, b))
+        return len(a) == len(b) and all(_close(x, y) for x, y in zip(a, b, strict=True))
     return a == b
 
 
@@ -113,7 +113,10 @@ def test_catalog_identifiers_match() -> None:
     zh, en = _pack("zh", "catalog"), _pack("en", "catalog")
     assert _structure(zh) == _structure(en)
     text_fields = {"name", "tag", "summary", "book_ref", "needs", "label", "prompt", "response", "note", "context", "title"}
-    identifiers = lambda value: {k: v for k, v in value.items() if k not in text_fields}
+
+    def identifiers(value):
+        return {k: v for k, v in value.items() if k not in text_fields}
+
     for section in ("themes", "detection_whitebox", "detection_blackbox", "mitigation"):
         assert [identifiers(item) for item in zh[section]] == [identifiers(item) for item in en[section]], section
     for section in ("detection_whitebox_groups", "detection_blackbox_groups", "mitigation_groups"):

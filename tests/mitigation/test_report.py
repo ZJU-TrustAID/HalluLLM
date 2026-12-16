@@ -39,7 +39,7 @@ def test_save_and_print_summary(tmp_path, capsys):
     )
     path = tmp_path / "nested" / "mitigation.json"
     assert report.save(path) is None
-    assert json.loads(path.read_text()) == report.to_dict()
+    assert json.loads(path.read_text(encoding="utf-8")) == report.to_dict()
     print(report)
     text = capsys.readouterr().out
     assert "dola" in text and "原始回答" in text and "缓解回答" in text

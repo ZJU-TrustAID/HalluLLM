@@ -131,7 +131,8 @@ if str(SRC) not in sys.path:
 
 # HuggingFace 模型下载默认走镜像（已设置 HF_ENDPOINT 时不覆盖）。huggingface_hub 在导入时读取该变量，
 # 所以要赶在下面任何 transformers / huggingface_hub 导入之前。
-from hallullm.model_paths import dataset_path as resolve_dataset_path, use_default_hf_endpoint  # noqa: E402
+from hallullm.model_paths import dataset_path as resolve_dataset_path  # noqa: E402
+from hallullm.model_paths import use_default_hf_endpoint  # noqa: E402
 
 use_default_hf_endpoint()
 

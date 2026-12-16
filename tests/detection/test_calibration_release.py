@@ -3,13 +3,13 @@ from itertools import permutations
 
 import pytest
 
+from hallullm.cli import main
 from hallullm.detection.calibration import (
     CalibrationBundle,
     CalibrationRegistry,
     ProbabilityCalibrator,
     ThresholdCalibrator,
 )
-from hallullm.cli import main
 from hallullm.detection.core.results import (
     DetectionResult,
     ScoreResult,

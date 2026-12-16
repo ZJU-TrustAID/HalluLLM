@@ -55,7 +55,8 @@ def test_model_source_keeps_local_paths(make_snapshot) -> None:
     assert worker._model_source(str(absolute)) == str(absolute)
     assert worker._model_source("models/my-model") == str(absolute)  # 相对路径按工具包根解析
     # 本地路径即使不存在也原样交给加载器报错，不会被当成仓库 ID 去下载
-    assert worker._model_source("/data/elsewhere/not-there") == "/data/elsewhere/not-there"
+    missing = str(absolute.parent / "not-there")
+    assert worker._model_source(missing) == missing
 
 
 def test_model_source_resolves_repo_to_local_snapshot(models_root, make_snapshot) -> None:

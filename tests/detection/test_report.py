@@ -17,7 +17,7 @@ def test_save_preserves_full_report_and_creates_directories(tmp_path):
     report = make_report()
     path = tmp_path / "nested" / "detection.json"
     assert report.save(path) is None
-    assert json.loads(path.read_text()) == report.to_dict()
+    assert json.loads(path.read_text(encoding="utf-8")) == report.to_dict()
 
 
 def test_print_shows_answer_and_scores_without_raw_details(capsys):

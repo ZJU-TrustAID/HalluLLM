@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -297,33 +298,49 @@ def test_standalone_model_inventory_only_lists_complete_models(models_root, make
 
 
 def test_standalone_device_inventory_and_cpu_fallback(monkeypatch):
-    monkeypatch.setattr(
-        server.subprocess,
-        "run",
-        lambda *a, **kw: SimpleNamespace(stdout="3, Test GPU, 1234, 4321\n"),
+    import device_inventory
+
+    cuda = SimpleNamespace(
+        is_available=lambda: True,
+        device_count=lambda: 1,
+        mem_get_info=lambda index: (1234 * 2**20, 4321 * 2**20),
+        get_device_name=lambda index: "Test GPU",
     )
-    assert server.devices()["gpus"] == [
-        {
-            "index": 3,
+    torch = SimpleNamespace(cuda=cuda, backends=SimpleNamespace())
+    result = device_inventory.detect(torch)
+    assert result == {
+        "gpus": [{
+            "index": 0,
             "name": "Test GPU",
             "memory_free_mb": 1234,
             "memory_total_mb": 4321,
-        }
-    ]
+            "memory_used_mb": 3087,
+        }],
+        "mps": False,
+    }
+    monkeypatch.setattr(
+        device_inventory.subprocess, "run",
+        lambda *args, **kwargs: SimpleNamespace(stdout=json.dumps(result).encode()),
+    )
+    assert server.devices() == result
+
+    cuda.is_available = lambda: False
+    monkeypatch.setattr(device_inventory.shutil, "which", lambda name: None)
+    assert device_inventory.detect(torch) == {"gpus": [], "mps": False}
 
     def missing(*args, **kwargs):
-        raise FileNotFoundError("nvidia-smi")
+        raise FileNotFoundError()
 
-    monkeypatch.setattr(server.subprocess, "run", missing)
-    assert server.devices() == {"gpus": []}
+    monkeypatch.setattr(device_inventory.subprocess, "run", missing)
+    assert server.devices() == {"gpus": [], "mps": False, "warning": "probe_failed"}
 
 
-def test_probe_paths_resolve_against_toolkit_root():
+def test_probe_paths_resolve_against_toolkit_root(tmp_path):
     import worker
 
     root = Path(worker.__file__).resolve().parents[1]
     assert worker._toolkit_path("runs/iti_probe.json") == root / "runs" / "iti_probe.json"
-    absolute = Path("/tmp/probe.json")
+    absolute = tmp_path / "probe.json"
     assert worker._toolkit_path(str(absolute)) == absolute
 
 

@@ -23,8 +23,10 @@ from __future__ import annotations
 from typing import Any
 
 import numpy as np
-
 from content import content
+from lang import tr
+from viz import kv_table, mit_step, text_view
+
 from hallullm.mitigation.backends.callable import CallableBackend
 from hallullm.mitigation.core.contracts import GenerationRequest
 from hallullm.mitigation.core.prompt import build_cad_prompts
@@ -36,8 +38,6 @@ from hallullm.mitigation.methods.dola import (
     contrast_logits,
     select_premature_layer,
 )
-from lang import tr
-from viz import kv_table, mit_step, text_view
 
 # Scenarios each mitigation method demonstrates (identifiers are language neutral).
 METHOD_SCENARIOS = {

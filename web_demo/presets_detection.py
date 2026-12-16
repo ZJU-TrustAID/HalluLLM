@@ -16,13 +16,26 @@ from __future__ import annotations
 import math
 import re
 from collections import Counter
-from functools import lru_cache
+from functools import cache
 from typing import Any
 
-import numpy as np
-
 import catalog
+import numpy as np
 from content import content
+from lang import current_lang, tr
+from viz import (
+    bertscore_steps,
+    cosine_steps,
+    cove_detector_steps,
+    exact_match_steps,
+    factscore_rows,
+    factscore_steps,
+    p_true_steps,
+    selfcheck_ngram_steps,
+    selfcheck_nli_steps,
+    semantic_entropy_steps,
+)
+
 from hallullm.detection.backends.demo import (
     DemoNLIBackend,
     DemoNLIRules,
@@ -54,19 +67,6 @@ from hallullm.detection.whitebox.eigenscore import EigenScoreScorer
 from hallullm.detection.whitebox.entropy import TokenEntropyScorer
 from hallullm.detection.whitebox.p_true import PTrueScorer
 from hallullm.detection.whitebox.token_probability import LNTPScorer, MTPScorer
-from lang import current_lang, tr
-from viz import (
-    bertscore_steps,
-    cosine_steps,
-    cove_detector_steps,
-    exact_match_steps,
-    factscore_rows,
-    factscore_steps,
-    p_true_steps,
-    semantic_entropy_steps,
-    selfcheck_ngram_steps,
-    selfcheck_nli_steps,
-)
 
 RISK_THRESHOLD = 0.5
 
@@ -94,7 +94,7 @@ def _nli_rules(data: dict[str, Any]) -> DemoNLIRules:
     )
 
 
-@lru_cache(maxsize=None)
+@cache
 def _backends(language: str) -> dict[str, Any]:
     """Offline demo backends of one language; their rules come from ``fixtures.json``."""
     fixtures = content("fixtures", language)
@@ -291,7 +291,6 @@ def _build_token_entropy(scenario_id: str):
     scorer = TokenEntropyScorer()
     result = scorer.score(example)
     raw = result.raw
-    entropies = [float(value) for value in raw["entropies"]]
     normalized = [float(value) for value in raw["normalized_entropies"]]
     # 只暴露 1 个候选的步熵未知，打分器跳过它们；按位置对齐其余步
     kept = [index for index, step in enumerate(example.top_logprobs or []) if len(step) > 1]
@@ -400,7 +399,7 @@ def _build_eigenscore(scenario_id: str):
     viz.append({
         "type": "matrix",
         "title": tr("preset.det.spectrum.gram_title"),
-        "lines": [r"$\tilde{X} = X - \bar{X}$", rf"$G = \tilde{{X}}\tilde{{X}}^{{\top}} / (n - 1)$"],
+        "lines": [r"$\tilde{X} = X - \bar{X}$", r"$G = \tilde{X}\tilde{X}^{\top} / (n - 1)$"],
         "row_labels": [tr("preset.label.sample", n=index + 1) for index in range(len(gram))],
         "col_labels": [tr("preset.label.sample", n=index + 1) for index in range(len(gram))],
         "values": gram.tolist(),
@@ -411,7 +410,7 @@ def _build_eigenscore(scenario_id: str):
             "type": "token-bars",
             "title": tr("preset.det.spectrum.eigen_title"),
             "format": "value2",
-            "lines": [rf"$G = Q\,\mathrm{{diag}}(\lambda_1, \ldots, \lambda_n)\,Q^{{\top}}$"],
+            "lines": [r"$G = Q\,\mathrm{diag}(\lambda_1, \ldots, \lambda_n)\,Q^{\top}$"],
             "items": [{"label": f"λ{index + 1}", "value": value} for index, value in enumerate(eigenvalues)],
             "note": tr("preset.det.spectrum.eigen_part_note"),
         }],
@@ -436,7 +435,6 @@ def _build_eigenscore(scenario_id: str):
 
 def _build_effective_rank(scenario_id: str):
     example, viz = _spectrum_steps(scenario_id, "effective_rank", _hidden_states(scenario_id))
-    states = np.asarray(example.hidden_states, dtype=float)
     result = EffectiveRankScorer().score(example)
     raw = result.raw
     singular = [float(value) for value in raw["singular_values"]]
@@ -447,7 +445,7 @@ def _build_effective_rank(scenario_id: str):
         "type": "token-bars",
         "title": tr("preset.det.spectrum.singular_title"),
         "format": "value2",
-        "lines": [rf"$X = U\,\mathrm{{diag}}(\sigma_1, \ldots, \sigma_n)\,V^{{\top}}$"],
+        "lines": [r"$X = U\,\mathrm{diag}(\sigma_1, \ldots, \sigma_n)\,V^{\top}$"],
         "items": [{"label": f"σ{index + 1}", "value": value} for index, value in enumerate(singular)],
         "note": tr("preset.det.spectrum.singular_note"),
     })

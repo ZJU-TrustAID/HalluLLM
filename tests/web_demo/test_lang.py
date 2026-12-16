@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import json
 import re
-import subprocess
 import sys
 import threading
 import urllib.error
@@ -131,10 +130,10 @@ def test_cove_detector_principle_matches_the_detector(language, must_mention, mu
 
 
 # -- 校验项：稳定 id + 按语言返回的名称（§6 I5） ------------------------------------
-def test_validate_checks_carry_stable_ids() -> None:
+def test_validate_checks_carry_stable_ids(tmp_path) -> None:
     report = server.validate_entry({"source": "hf", "repo": "just-a-name"})
     assert [check["id"] for check in report["checks"]] == ["repo_format"]
-    ids = {check["id"] for check in server.validate_entry({"source": "local_path", "path": "/nope"})["checks"]}
+    ids = {check["id"] for check in server.validate_entry({"source": "local_path", "path": str(tmp_path / "missing")})["checks"]}
     assert ids == {"dir_exists", "config_json", "tokenizer_config"}
     lang.use_request_lang("en")
     assert server.validate_entry({"source": "hf", "repo": "org/model"})["checks"][0]["name"] == "Repo ID format (org/model)"
@@ -182,11 +181,11 @@ def test_models_resolve_reports_local_snapshot(http_server, models_root, make_sn
     assert json.loads(text) == {"repo": "bad", "local": False}  # 不合法的 ID 没有下载目标
 
 
-def test_english_responses_contain_no_chinese(http_server) -> None:
+def test_english_responses_contain_no_chinese(http_server, tmp_path) -> None:
     """服务端产出的文案在 lang=en 下不得含中文（ENGLISH_VERSION.md §7）。"""
     checks = [
         ("/api/env-card", None),
-        ("/api/real/validate", {"entry": {"source": "local_path", "path": "/nope"}}),
+        ("/api/real/validate", {"entry": {"source": "local_path", "path": str(tmp_path / "missing")}}),
         ("/api/real/validate", {"entry": {"source": "api", "api": {}}}),
         ("/api/catalog", None),
         ("/api/method", {"method": "mtp", "scenario": "hallucinated"}),
