@@ -23,7 +23,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - 工具包缓解方法 `dola` / `cad` 的 trace 增加仅供结果展示的字段（采样与打分逻辑不变）：DoLa 每步给出参与层间对比的候选词元 `candidates`（成熟层 / 早层 logit、各自的概率、对比后概率、是否被 APC 剪除）、被 APC 剪除的候选里成熟层概率最高的 `pruned_tokens`（至多 3 个），以及第 1 步的 `layer_table`（成熟层与各候选早层对同一组候选词元的 logit）；CAD 每步给出合并分布里最强的候选词元 `candidates`（两路 logit、两路概率、合并后概率）。
 - 网页工作台英文版（按仓库根 `ENGLISH_VERSION.md`）：一套代码、两种语言。界面文案在词典 `web_demo/static/lang/`，服务端文案在 `web_demo/messages/`，教学内容按语言放在内容包 `web_demo/static/content/{zh,en}/`。嵌入 hub 时跟随 hub 的语言，独立启动时页面自带 `中文 | EN` 切换；接口文案按请求语言返回（请求头 `X-TrustLLM-Lang`、`?lang=` 或请求体 `lang` 字段），不带语言时仍为中文。
-- 预设回放数据改由仓库内 `scripts/build_demo_data.py` 用工具包的真实 scorer 在人工编写的教学输入上生成，中英文各一份。教学输入（目录、场景、离线演示规则）放在内容包；离线 NLI 与 P(True) 演示后端的规则改为可传入，其他语言可以提供自己的规则。
+- 预设回放数据使用工具包的真实 scorer 在人工编写的教学输入上生成，中英文各一份。教学输入（目录、场景、离线演示规则）放在内容包；离线 NLI 与 P(True) 演示后端的规则改为可传入，其他语言可以提供自己的规则。
 - 新增 hub 清单英文覆盖层 `chapter.en.yaml`（标题、简介、模型角色与参数标题的英文）；hub_adapter 按运行语言（环境变量 `TRUSTLLM_LANG`）输出结果。
 - 仓库根 `tests/test_english_version.py` 的检查：词典键对齐、用到的键都存在、逻辑文件无硬编码中文、业务逻辑无语言分支、内容包同构、共享件各份拷贝一致。
 - 新增 `HalluLLM/model_paths.py`（仓库根 `MODEL_SNAPSHOT.md` 的参考实现）：HuggingFace 仓库 ID 解析到共享目录 `models/<org>/<name>`——本地已有完整副本（含平铺的 `models/<name>`）就直接使用，否则在首次真实运行时下载到那里，不再落进 HF 缓存。未设置 `HF_ENDPOINT` 时默认走镜像 `https://hf-mirror.com`
@@ -228,5 +228,4 @@ Feature set is the union of both former packages at the versions above; see
 - Statistical validation: paired win/tie/loss significance (exact
   binomial test, Wilson CI, Holm correction), standard benchmark adapters
   (TruthfulQA generation, NQ-Open, NQ-Swap) with deterministic seeded
-  subsampling, and a paired validation study on Qwen2.5-0.5B-Instruct
-  (docs/mitigation-validation.md).
+  subsampling, and a paired validation study on Qwen2.5-0.5B-Instruct.

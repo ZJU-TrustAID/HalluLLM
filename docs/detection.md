@@ -498,4 +498,4 @@ For a panel, construct another independently configured judge and pass both to `
 - [Fidelity notes](detection-fidelity.md): implementation choices and differences from reference methods.
 - [Detection notebooks](../examples/detection/README.md): 13 tutorials using real backends, including a long-form workflow that keeps self-consistency and evidence-support outputs separate.
 
-The [original delivery plan](detection-plan.md) is historical. MQAG, LLM-prompt SelfCheck, and trained classifier baselines are not exposed by this implementation.
+MQAG, LLM-prompt SelfCheck, and trained classifier baselines are not exposed by this implementation.

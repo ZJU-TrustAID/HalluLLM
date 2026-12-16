@@ -103,7 +103,7 @@ report.save("mitigation_report.json")  # Save complete results as JSON
 print(report)  # Display a concise summary
 ```
 
-See the [mitigation guide](docs/mitigation.md) for method parameters and report formats, and the [validation results](docs/mitigation-validation.md) for validation requirements and outcomes.
+See the [mitigation guide](docs/mitigation.md) for method parameters and report formats.
 
 **Batch evaluation:** The toolkit also evaluates detection and mitigation across datasets, produces aggregate metrics and reports, and supports resumable runs. Use `hallullm detect benchmark` for detection and `hallullm mitigate benchmark` for mitigation. See the [benchmark guide](docs/benchmark.md) for data requirements, Python APIs, and complete examples.
 

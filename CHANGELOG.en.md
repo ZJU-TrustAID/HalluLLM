@@ -28,7 +28,7 @@ This is the English edition of `CHANGELOG.md`; the Chinese file stays the source
   (`web_demo/static/content/{zh,en}/`). The page follows the hub's language when embedded
   and offers a `中文 | EN` toggle when started standalone; API text follows the request's
   language (`X-TrustLLM-Lang` header, `?lang=` or a `lang` body field) and defaults to Chinese.
-- The preset replay data is now generated in-repo by `scripts/build_demo_data.py` from the
+- The preset replay data is now generated from the
   toolkit's real scorers on canned teaching inputs, for both languages. The canned inputs
   (catalog, scenarios, offline demo rules) live in the content packs; the offline NLI and
   P(True) demo backends accept rule data so other languages can supply their own.
@@ -377,5 +377,4 @@ Feature set is the union of both former packages at the versions above; see
 - Statistical validation: paired win/tie/loss significance (exact
   binomial test, Wilson CI, Holm correction), standard benchmark adapters
   (TruthfulQA generation, NQ-Open, NQ-Swap) with deterministic seeded
-  subsampling, and a paired validation study on Qwen2.5-0.5B-Instruct
-  (docs/mitigation-validation.md).
+  subsampling, and a paired validation study on Qwen2.5-0.5B-Instruct.

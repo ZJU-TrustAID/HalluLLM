@@ -25,11 +25,22 @@ htmlcov/
 pytest-of-*/
 
 # Local experiment outputs (SMOKE.md documents how to regenerate)
-runs/
-models/
-datasets/
+/runs/
+/models/
+/datasets/
 detection_report_*.json
-docs-archive/
+
+# Internal development and validation materials
+/docs-archive/
+/docs/detection-plan.md
+/docs/mitigation-plan.md
+/docs/mitigation-status.md
+/docs/mitigation-smoke.md
+/docs/mitigation-validation.md
+/docs/mitigation-docs-index.md
+/docs/benchmark-audit.md
+/docs/validation/
+/scripts/build_demo_data.py
 
 # Local book manuscript, not part of the toolkit
 book.md

@@ -22,8 +22,7 @@ Open `http://127.0.0.1:8765`.
 
 当前状态：**双模式已接通**。首次打开或重置后停在「预设回放」，普通刷新会恢复上次模式。页面主体是教材第六章幻觉 Demo
 的原生 JS 移植面板（`static/preset.js` + `static/preset.css`；预设答案与可视化
-取自内容包 `static/content/{zh,en}/demo.json`，由 `scripts/build_demo_data.py`
-用本工具包的真实 scorer 在 `catalog.json` / `scenarios.json` / `fixtures.json`
+取自内容包 `static/content/{zh,en}/demo.json`，使用本工具包的真实 scorer 在 `catalog.json` / `scenarios.json` / `fixtures.json`
 这些人工编写的教学输入上生成，配色改为本页的绿色系）；点击「实时模型」切换到
 真后端工作台。两棵面板树常驻 DOM，切换只开关 `hidden`，双方状态各自保留
 （详见规则 10）。`static/tutorial.js`（旧预设前端，

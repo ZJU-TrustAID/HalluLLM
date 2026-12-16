@@ -2,7 +2,7 @@
 
 Model: Qwen/Qwen2.5-0.5B-Instruct, CPU, greedy decoding.
 Datasets: deterministic 40-example subsets (seed=0) built by the dataset
-adapters; see docs/mitigation-validation.md for methodology.
+adapters.
 """
 
 from __future__ import annotations

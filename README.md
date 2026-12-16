@@ -106,7 +106,7 @@ report.save("mitigation_report.json")  # 保存完整 JSON 结果
 print(report)  # 显示结果摘要
 ```
 
-方法参数、报告格式和验证要求见[缓解指南](docs/mitigation.md)及[缓解验证结果](docs/mitigation-validation.md)。
+方法参数、报告格式和验证要求见[缓解指南](docs/mitigation.md)。
 
 **批量评估：** 本工具包还支持在数据集上批量评估检测与缓解效果，输出汇总指标和评估报告，并支持断点续跑。检测使用 `hallullm detect benchmark`，缓解使用 `hallullm mitigate benchmark`；数据要求、Python 接口及完整示例见[基准评估指南](docs/benchmark.md)。
 

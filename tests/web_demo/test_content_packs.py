@@ -1,7 +1,7 @@
 """内容包与回放数据（仓库根 ENGLISH_VERSION.md §4.3、§4.4）。
 
 覆盖：中英内容包的结构与标识一致、只有文字不同；英文内容里没有中文；
-回放数据 demo.json 与生成脚本的输出保持同步；中文回放的教学数值不因重构改变
+回放数据 demo.json 与后端计算结果保持同步；中文回放的教学数值不因重构改变
 （与改造前在用的回放文件一致）；两种语言下「幻觉场景风险高于忠实场景」都成立。
 HTTP 层面的检查（接口按语言返回、静态目录能提供内容包文件）见 test_lang.py。
 """
@@ -20,12 +20,13 @@ pytest.importorskip("numpy")  # 预置场景的构造依赖 numpy
 
 WEB_DEMO = Path(__file__).resolve().parents[2] / "web_demo"
 ROOT = WEB_DEMO.parent
-for path in (str(WEB_DEMO), str(ROOT / "src"), str(ROOT / "scripts")):
+for path in (str(WEB_DEMO), str(ROOT / "src")):
     if path not in sys.path:
         sys.path.insert(0, path)
 
-import build_demo_data  # noqa: E402
 import catalog  # noqa: E402
+import presets_detection  # noqa: E402
+import presets_mitigation  # noqa: E402
 from lang import use_request_lang  # noqa: E402
 
 CONTENT = WEB_DEMO / "static" / "content"
@@ -181,9 +182,30 @@ def test_english_pack_contains_no_chinese(name: str) -> None:
 
 # -- 回放数据 --------------------------------------------------------------------------
 @pytest.mark.parametrize("language", PACKS)
-def test_demo_json_matches_generator(language: str) -> None:
-    """改了内容包或文案之后要重新运行 scripts/build_demo_data.py，否则这里会失败。"""
-    assert _close(_pack(language, "demo"), build_demo_data.build(language))
+def test_demo_json_matches_backend(language: str) -> None:
+    """逐项核对公开的回放数据与后端计算结果。"""
+    use_request_lang(language)
+    demo = _pack(language, "demo")
+    current = catalog.catalog_payload(language)
+    for key in ("themes", "detection_whitebox", "detection_blackbox", "detection_blackbox_groups", "mitigation"):
+        assert demo[key] == current[key]
+    for key, replay in demo["results"].items():
+        method, scenario = key.split("|")
+        if method in presets_mitigation.BUILDERS:
+            payload = presets_mitigation.run_mitigation_method(method, scenario)
+        else:
+            payload = presets_detection.run_detection_method(method, scenario)
+        fields = {"method", "scenario", "prompt", "compare", "token_marks", "viz", "warnings"}
+        if "risk" in payload:
+            fields.update(("risk", "confidence"))
+        if payload.get("context"):
+            fields.add("context")
+        expected = {field: payload[field] for field in fields}
+        expected["method_scores"] = [
+            {field: row[field] for field in ("method", "level", "signal_type", "risk", "score")}
+            for row in payload["method_scores"]
+        ]
+        assert _close(replay, expected), key
 
 
 def test_demo_results_cover_every_method_scenario() -> None:

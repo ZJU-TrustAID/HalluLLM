@@ -65,7 +65,7 @@ with Mitigator(
 
 ### Output and limits
 
-`trace` includes selected premature layers, their frequency distribution, the effective candidate/mature layers, and per-step decoding diagnostics. Layer choice and plausibility filtering change the resulting answer; neither the contrast nor its trace proves factual correctness. Validate against baseline generation on held-out questions. See the [real-model validation](mitigation-validation.md) for examples where DoLa did not improve factuality.
+`trace` includes selected premature layers, their frequency distribution, the effective candidate/mature layers, and per-step decoding diagnostics. Layer choice and plausibility filtering change the resulting answer; neither the contrast nor its trace proves factual correctness. Validate against baseline generation on held-out questions.
 
 ## CAD
 
@@ -334,6 +334,6 @@ with Mitigator(
 
 `mitigator.compare(prompt, context=..., methods=[...])` returns a `ComparisonReport`. It applies the same object's common settings and artifacts across the selected methods; use separate mitigators when method-specific configurations should differ. `compare` defaults to DoLa/CAD/CoVe, so CAD needs context.
 
-For dataset-level results, see the [benchmark guide](benchmark.md): local TruthfulQA loading, custom JSONL records, baseline comparisons, semantic judges, and checkpoint resume. String matching and custom model judgments have different meanings from official TruthfulQA scoring. Current implementation notes and measured limits are in [status](mitigation-status.md), [smoke results](mitigation-smoke.md), and [validation](mitigation-validation.md).
+For dataset-level results, see the [benchmark guide](benchmark.md): local TruthfulQA loading, custom JSONL records, baseline comparisons, semantic judges, and checkpoint resume. String matching and custom model judgments have different meanings from official TruthfulQA scoring.
 
-The [five mitigation notebooks](../examples/mitigation/) provide longer workflows. The [implementation plan](mitigation-plan.md) is historical; current parameter names and defaults above follow the public facade and CLI.
+The [five mitigation notebooks](../examples/mitigation/) provide longer workflows.
