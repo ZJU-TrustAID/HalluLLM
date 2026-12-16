@@ -68,13 +68,10 @@ function setMode(next) {
   scheduleFitChatRow();
 }
 
-/* 问答行贴合视口：「模型问答」跨右侧两框（选择方法 / 参数设置），高度 = 这两框之和。
-   方法框保持内容高度，参数框填满剩余空间：
-     参数框高度 = 可视高度 − 网格顶部（按页面顶部算，与滚动无关）− 底部留白 − 选择方法框高度 − 行间距
-   实时模式允许参数框缩至零；预设模式仍保留 80px 下限。两者超出的参数都在框内滚动。
-   样式表里的最小高度仅用于 JS 未生效时兜底；窄屏单列布局不适用，清空。 */
+/* 双栏时先为参数框预留 CSS 最小高度，方法框超出剩余空间时内部滚动。
+   极矮视口下保留一组方法控件的高度，页面可继续向下滚动。 */
 const CHAT_ROW_BOTTOM_GAP = 14;
-const PARAMS_MIN_HEIGHT = 80;
+const METHODS_MIN_HEIGHT = 150;
 const fitChatRow = () => {
   const shells = [
     [".hl-shell", ".hl-box-side", ".hl-box-params"],
@@ -88,18 +85,16 @@ const fitChatRow = () => {
     if (!side || !params) continue;
     const singleColumn = getComputedStyle(shell).gridTemplateColumns.split(" ").length < 2;
     if (!shell.getClientRects().length || singleColumn) {
-      params.classList.remove("rd-params-compact");
-      params.style.minHeight = "";
+      side.style.maxHeight = "";
       params.style.height = "";
       continue;
     }
     const gap = parseFloat(getComputedStyle(shell).rowGap) || 0;
     const shellTop = shell.getBoundingClientRect().top + window.scrollY;
-    const available = window.innerHeight - shellTop - CHAT_ROW_BOTTOM_GAP;
-    const height = Math.max(shellSelector === ".tut-shell" ? 0 : PARAMS_MIN_HEIGHT,
-      Math.round(available - side.getBoundingClientRect().height - gap));
-    params.classList.toggle("rd-params-compact", shellSelector === ".tut-shell" && height < 30);
-    params.style.minHeight = `${height}px`;
+    const available = window.innerHeight - shellTop - CHAT_ROW_BOTTOM_GAP - gap;
+    const paramsMin = parseFloat(getComputedStyle(params).minHeight);
+    side.style.maxHeight = `${Math.max(METHODS_MIN_HEIGHT, available - paramsMin)}px`;
+    const height = Math.max(paramsMin, available - side.getBoundingClientRect().height);
     params.style.height = `${height}px`;
   }
 };

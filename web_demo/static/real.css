@@ -28,10 +28,9 @@
 /* 卡片编号（01–07）：标题行内的浅灰等宽数字 */
 .rd-panel-title .tab-no, .mode-tabs-label .tab-no { margin-right: 7px; font-size: 12px; }
 .rd-panel-chat { grid-column: 1; grid-row: 1 / 3; position: relative; padding: 0; }
-.rd-panel-side { grid-column: 2; grid-row: 1; }
+.rd-panel-side { grid-column: 2; grid-row: 1; overflow-y: auto; }
 /* 参数框给定最小高度：空态不再是一条细线，左侧问答框（跨这两行）也随之拉高 */
-.rd-panel-params { grid-column: 2; grid-row: 2; min-height: 170px; overflow-y: auto; }
-.rd-panel-params.rd-params-compact { padding-top: 0; padding-bottom: 0; }
+.rd-panel-params { grid-column: 2; grid-row: 2; min-height: 100px; overflow-y: auto; }
 .rd-panel-runlog { grid-column: 1 / -1; grid-row: 3; }
 .rd-panel-result { grid-column: 1 / -1; grid-row: 4; }
 .rd-panel-process { grid-column: 1 / -1; grid-row: 5; }
