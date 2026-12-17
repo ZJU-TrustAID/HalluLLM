@@ -125,16 +125,6 @@ def validate_entry(entry: Any) -> dict[str, Any]:
     return {"ok": all(check["ok"] for check in checks), "checks": checks}
 
 
-def _loopback_origin_ok(origin: str, host: str) -> bool:
-    """Allow same-origin and loopback cross-port calls; reject web origins."""
-    if not origin or release_metadata.trusted_origin(origin):
-        return True
-    parsed = urlsplit(origin)
-    if parsed.scheme not in ("http", "https") or not parsed.hostname:
-        return False
-    return parsed.hostname in ("127.0.0.1", "localhost") and parsed.netloc != ""
-
-
 def _run_one_click_update(component: str, install_id: str) -> dict[str, Any]:
     """Update this chapter checkout outside the HTTP server process."""
     if not UPDATE_SCRIPT.is_file():
@@ -291,7 +281,7 @@ class DemoHandler(BaseHTTPRequestHandler):
         if self.headers.get("X-TrustLLM-Update", "") != "1":
             self._json(HTTPStatus.FORBIDDEN, {"error": tr("error.update_forbidden")})
             return
-        if not _loopback_origin_ok(self.headers.get("Origin", ""), self.headers.get("Host", "")):
+        if not release_metadata.update_origin_ok(self.headers.get("Origin"), self.headers.get("Host")):
             self._json(HTTPStatus.FORBIDDEN, {"error": tr("error.update_cross_site")})
             return
         try:
