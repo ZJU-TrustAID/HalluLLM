@@ -212,7 +212,7 @@ class RealModelManager:
                     [sys.executable, str(WORKER)],
                     stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=None,
                     text=True, encoding="utf-8", bufsize=1, cwd=str(WORKER.parent),
-                    env={**os.environ, **lang_env(), "PYTHONIOENCODING": "utf-8"},
+                    env={**os.environ, **lang_env(), "CUDA_DEVICE_ORDER": "PCI_BUS_ID", "PYTHONIOENCODING": "utf-8"},
                 )
                 assert process.stdin is not None and process.stdout is not None
             self._active_process = process
