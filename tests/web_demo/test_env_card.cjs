@@ -42,6 +42,9 @@ class Element {
   set textContent(value) { this._text = String(value); this.children = []; }
   set innerHTML(value) { this.children = []; this._html = String(value); }
   get innerHTML() { return this._html; }
+  replaceChildren(...nodes) { this.children = []; this.append(...nodes); }
+  append(...nodes) { nodes.forEach(node => this.appendChild(typeof node === 'string' ? { textContent: node } : node)); }
+  add(option) { this.appendChild(option); this.value = option.value; }
   appendChild(child) {
     child.parentNode = this;
     this.children.push(child);
@@ -76,7 +79,8 @@ function createHarness({ parentIsSelf, search = '' }) {
   const head = new Element('head');
   const documentShim = {
     head,
-    documentElement: new Element('html'),
+    documentElement: Object.assign(new Element('html'), { lang: 'zh' }),
+    createElementNS: (_, tag) => new Element(tag),
     createElement: (tag) => new Element(tag),
     createTextNode: (text) => ({ textContent: String(text) }),
     getElementById: (id) => registry.get(id) || null,
@@ -111,7 +115,9 @@ function createHarness({ parentIsSelf, search = '' }) {
       setItem: (key, value) => store.set(key, String(value)),
     },
     fetch: fetchShim,
-    setTimeout: (handler) => { handler(); return 0; },
+    AbortController, clearTimeout, URLSearchParams,
+    setTimeout: (handler, ms) => { if (ms < 1000) handler(); return 0; },
+    Option: function (text, value) { return new Element('option', { text, value }); },
     Promise, Object, Array, String, Number, Boolean, Math, JSON, Date, Error, RegExp,
     parseInt, parseFloat, isNaN,
   };
@@ -143,7 +149,7 @@ async function testEmbeddedCopiesHubAndReportsBack(extraInit = {}) {
   }));
   harness.fetchPayloads['api/env-card'] = ROLES;
   harness.fetchPayloads['api/models/local'] = [{ name: 'Qwen2.5-7B-Instruct', path: '/data3/models/Qwen2.5-7B-Instruct' }];
-  harness.fetchPayloads['../../api/devices'] = { gpus: [{ index: 1, name: 'L40', memory_free_mb: 40000, memory_total_mb: 48000 }] };
+  harness.fetchPayloads['api/devices'] = { gpus: [{ index: 1, name: 'L40', memory_free_mb: 40000, memory_total_mb: 48000 }] };
 
   const mount = new Element('div', { id: 'env-card' });
   registry.set('env-card', mount);
@@ -334,7 +340,22 @@ async function testCopyOnlyOnceScenarios() {
     expect: { model: SEVEN, device: 'cuda:3', seed: 42, nli: NLI_LOCAL } });
 }
 
+async function testApplePreference() {
+  const harness = createHarness({ parentIsSelf: false });
+  harness.store.set('hub.common.v1', JSON.stringify({ device: 'auto', preferMps: true }));
+  harness.fetchPayloads['api/devices'] = { gpus: [], mps: true };
+  harness.fetchPayloads['api/env-card'] = ROLES;
+  await harness.EnvCard.init({ toolkit: 'hallullm', mount: new Element('div') });
+  await flush();
+  assert.equal(harness.EnvCard.state().env.device, 'mps');
+  harness.fetchPayloads['api/devices'] = { gpus: [], warning: 'probe_failed' };
+  registry.get('refresh-gpus').dispatch('click');
+  await flush();
+  assert.equal(harness.EnvCard.state().env.device, 'mps');
+}
+
 (async () => {
+  await testApplePreference();
   await testEmbeddedCopiesHubAndReportsBack();
   await testCopyOnlyOnceScenarios();
   console.log('✓ 复制只发生一次：刷新沿用本章值；重置 / 服务重启才重新复制；hub 空模型不覆盖');

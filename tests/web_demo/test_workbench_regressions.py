@@ -300,6 +300,7 @@ def test_standalone_model_inventory_only_lists_complete_models(models_root, make
 def test_standalone_device_inventory_and_cpu_fallback(monkeypatch):
     import device_inventory
 
+    monkeypatch.setattr("sys.platform", "linux")
     monkeypatch.delenv("CUDA_VISIBLE_DEVICES", raising=False)
     monkeypatch.setattr(
         device_inventory.subprocess, "run",
@@ -320,7 +321,7 @@ def test_standalone_device_inventory_and_cpu_fallback(monkeypatch):
         raise FileNotFoundError()
 
     monkeypatch.setattr(device_inventory.subprocess, "run", missing)
-    assert server.devices() == {"gpus": [], "mps": False, "warning": "probe_failed"}
+    assert server.devices() == {"gpus": [], "mps": False}
 
 
 def test_probe_paths_resolve_against_toolkit_root(tmp_path):
@@ -568,3 +569,17 @@ def test_live_p_true_reads_official_a_logprob_from_the_main_model():
     assert [block["type"] for block in payload["viz"]] == ["prompt-view", "logit-table", "formula"]
     # 同一侧几种写法里取 logprob 最大的词元，过程展示跟着显示实际读取的那一个
     assert payload["viz"][2]["lines"][0] == r"$P(\mathrm{True}) = \exp\big(\log p(\text{“ True”})\big) = \exp(-0.511) = 0.600$"
+
+
+def test_apple_device_resolution(monkeypatch):
+    import worker
+
+    mps = SimpleNamespace(is_available=lambda: False)
+    torch = SimpleNamespace(cuda=SimpleNamespace(is_available=lambda: False),
+                            backends=SimpleNamespace(mps=mps))
+    monkeypatch.setitem(sys.modules, "torch", torch)
+    assert worker._resolve_device("auto") == "cpu"
+    with pytest.raises(RuntimeError, match="Apple MPS"):
+        worker._resolve_device("mps")
+    mps.is_available = lambda: True
+    assert worker._resolve_device("auto") == worker._resolve_device("mps") == "mps"

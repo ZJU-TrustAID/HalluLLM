@@ -201,6 +201,12 @@ def _resolve_device(device: str | None) -> str:
 
     多卡时选空闲显存最大的卡，与 hub 设备下拉里 auto 的语义一致；
     任何解析异常都兜底回 cpu，保证 worker 永远拿到一个 torch 可接受的值。"""
+    if device == "mps":
+        import torch
+
+        mps = getattr(torch.backends, "mps", None)
+        if not mps or not mps.is_available():
+            raise RuntimeError("Apple MPS is unavailable in this PyTorch environment. Select auto or CPU.")
     if device and device != "auto":
         return device
     try:
