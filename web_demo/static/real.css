@@ -92,6 +92,10 @@
 }
 .rd-send:hover:not(:disabled) { background: var(--green-hover); border-color: var(--green-hover); }
 .rd-send:disabled { opacity: 0.5; cursor: not-allowed; }
+.rd-send.is-generating svg { display: none; }
+.rd-send.is-generating::before {
+  content: ""; width: 8px; height: 8px; border-radius: 1px; background: currentColor;
+}
 .rd-send svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 /* + 弹层：预设提示词列表 + 生成长度，锚定在胶囊上方 */
 .rd-popover {

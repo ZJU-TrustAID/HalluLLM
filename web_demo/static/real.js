@@ -237,10 +237,15 @@ function renderTargetMarks() {
 }
 
 /* ---------------- 基础 UI ---------------- */
-function setBusy(busy) {
+function setBusy(busy, { generating = false } = {}) {
   state.busy = busy;
   if (busy) closeMethodDrawer();
-  for (const id of ["rd-btn-generate", "rd-btn-sample"]) $(id).disabled = busy;
+  const send = $("rd-btn-generate");
+  send.classList.toggle("is-generating", generating);
+  send.dataset.textAriaLabel = generating ? "live.log.stop" : "prompt.send";
+  send.setAttribute("aria-label", t(send.dataset.textAriaLabel));
+  send.disabled = busy && !generating;
+  $("rd-btn-sample").disabled = busy;
   $("rd-btn-run").disabled = busy;
   const fitBtn = $("rd-btn-fit");
   if (fitBtn) fitBtn.disabled = busy;
@@ -622,6 +627,7 @@ function logFinish(state, message = "") {
 async function logStop() {
   if (runlog.stopped) return;
   runlog.stopped = true;
+  $("rd-btn-generate").disabled = true;
   const stop = $("rd-runlog-stop");
   stop.disabled = true;
   stop.textContent = t("live.log.stopping");
@@ -647,7 +653,7 @@ async function generate() {
   if (!prompt) return toast(t("live.toast.prompt"));
   addUserMsg(prompt);
   const bubble = beginAssistantMsg();
-  setBusy(true);
+  setBusy(true, { generating: true });
   logStart();
   let acc = "";
   try {
@@ -1539,7 +1545,7 @@ function initPromptBar() {
 
 async function init() {
   upgradeStaticDefaults();
-  $("rd-btn-generate").addEventListener("click", generate);
+  $("rd-btn-generate").addEventListener("click", () => state.busy ? logStop() : generate());
   $("rd-btn-sample").addEventListener("click", sample);
   $("rd-hidden-layer").addEventListener("change", updateRunButton);
   $("rd-btn-run").addEventListener("click", run);
