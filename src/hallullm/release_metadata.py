@@ -1,9 +1,9 @@
 """Backend-only TrustLLM release metadata client. No browser credentials forwarded."""
-from ipaddress import IPv4Address, IPv4Network
 import json
 import os
 import re
 import socket
+from ipaddress import IPv4Address, IPv4Network
 from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qs, urlencode, urlsplit
 from urllib.request import Request, urlopen

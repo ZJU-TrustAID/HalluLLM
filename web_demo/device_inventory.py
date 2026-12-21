@@ -1,10 +1,10 @@
 """Identify Apple Silicon and visible NVIDIA GPUs without starting a Python worker or loading torch."""
 import csv
-from functools import lru_cache
 import os
 import platform
 import subprocess
 import sys
+from functools import lru_cache
 
 
 @lru_cache(maxsize=1)

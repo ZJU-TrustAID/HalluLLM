@@ -1,7 +1,7 @@
+import subprocess
 from pathlib import Path
 from runpy import run_path
 from unittest.mock import patch
-import subprocess
 
 import pytest
 
