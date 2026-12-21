@@ -6,7 +6,7 @@ const base = process.env.DEMO_URL || "http://127.0.0.1:8765/";
 const browser = await launch();
 try {
   const page = await browser.connect();
-  await page.goto(base);
+  await page.goto(base + "?lang=zh");
   await page.waitFor("hlState.data?.themes.length > 0", "preset content");
   await page.evaluate(`(async () => {
     const key = Object.keys(hlState.data.results).find((item) => item.startsWith("mtp|"));
@@ -54,6 +54,36 @@ try {
     resultText: document.querySelector("#rd-result").textContent.includes("saved answer") })`),
   { mode: "live", presetResults: 1, liveResults: 1, method: "factscore",
     draft: "draft prompt", evidence: "saved evidence", chatRows: 1, resultText: true });
+
+  const ids = await page.evaluate(`(async () => {
+    setMode("demo");
+    hlState.themeId = "long_answer";
+    await hlGenerateAnswer();
+    hlPickAnswer(hlState.records[0].id);
+    savePresetHistory();
+    return hlState.records.map(record => record.id);
+  })()`);
+  for (const language of ["en", "zh"]) {
+    await page.evaluate(`setLang("${language}")`);
+    await page.waitFor(`lang() === "${language}" && hlState.data?.themes.length && state.records.length`,
+      `restore ${language} history`);
+    const restored = await page.evaluate(`({
+      ids: hlState.records.map(record => record.id),
+      target: hlState.targetId,
+      result: hlDerived().activeResult?.methodKey,
+      live: state.records[0].response,
+      chat: Array.from(document.querySelectorAll("#preset-app .hl-msg-text"), node => node.textContent),
+      expected: hlState.records.flatMap(record => {
+        const theme = hlState.data.themes.find(item => item.id === record.themeId);
+        return [theme.prompt, theme.response];
+      }),
+    })`);
+    assert.deepEqual(restored.ids, ids);
+    assert.equal(restored.target, ids[0]);
+    assert.equal(restored.result, "mtp");
+    assert.equal(restored.live, "saved answer");
+    assert.deepEqual(restored.chat, restored.expected);
+  }
 
   const beforeReset = await page.evaluate("performance.timeOrigin");
   await page.evaluate(`window.confirm = () => true;

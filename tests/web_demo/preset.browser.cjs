@@ -68,10 +68,33 @@ async function check(name, fn) {
     }
     const themes = await p.evaluate(() => hlState.data.themes);
     for (const theme of themes) {
+      const note = p.locator(".hl-side-note");
+      const firstAnswer = p.locator('.hl-msg-row[role="button"]').first();
+      if (theme.id === "long_answer") {
+        await firstAnswer.click();
+        await p.locator('.hl-method-trigger[data-method-group="whitebox"]').click();
+        await p.locator("#hl-method-drawer-whitebox .hl-option")
+          .filter({ hasText: lang === "zh" ? "词元熵" : "Token entropy" }).click();
+        await p.locator(".hl-side-foot > .hl-run").click();
+        await p.waitForFunction(() => !hlState.running);
+      }
       await p.locator(".hl-composer-add").click();
       await p.locator(".hl-pop-item").filter({ hasText: theme.prompt }).click();
       await p.locator(".hl-composer-send").click();
       await p.waitForFunction(() => !hlDerived().busy);
+      if (theme.id === "long_answer") {
+        await check(`preset ${lang} method guidance follows the target answer`, async () => {
+          const expected = lang === "zh"
+            ? "请改用「黑盒检测」中的 FActScore"
+            : "Switch to FActScore under Black-box detection.";
+          assert.equal(await note.innerText(), expected);
+          assert.equal(await p.evaluate(() => hlState.methodKey), "token_entropy");
+          await firstAnswer.click();
+          assert(await note.isHidden());
+          await firstAnswer.click();
+          assert.equal(await note.innerText(), expected);
+        });
+      }
       for (const cat of ["whitebox", "blackbox", "mitigation"]) {
         const methods = await p.evaluate(
           ({ cat, theme }) =>
@@ -102,6 +125,7 @@ async function check(name, fn) {
               .locator(`#hl-method-drawer-${cat} .hl-option`)
               .filter({ hasText: title })
               .click();
+            assert(await note.isHidden());
             if (await p.evaluate(() => hlDerived().needsSamples)) {
               await p.locator(".hl-sampling input").fill("2");
               await p.locator(".hl-sampling button").click();

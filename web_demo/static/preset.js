@@ -163,9 +163,14 @@ function savePresetHistory() {
 function restorePresetHistory() {
   const saved = HalluHistory.read("preset");
   if (!hlState.data || !saved || !Array.isArray(saved.records)) return;
+  // 预设问答与检测结果共用当前语言的内容包。旧场景缺失时保留历史原文。
+  const themes = new Map(hlState.data.themes.map(theme => [theme.id, theme]));
   const records = saved.records.filter((record) => record && typeof record.id === "string"
     && typeof record.themeId === "string" && typeof record.prompt === "string"
-    && typeof record.response === "string").slice(-20);
+    && typeof record.response === "string").slice(-20).map((record) => {
+      const theme = themes.get(record.themeId);
+      return theme ? { ...record, prompt: theme.prompt, response: theme.response } : record;
+    });
   const ids = new Set(records.map((record) => record.id));
   hlState.records = records;
   hlState.messages = records.flatMap((record, index) => [
@@ -208,7 +213,6 @@ function hlDerived() {
   /* 预设问题与页签无关:使用顺序是先选问题做模型问答、再去某个页签选方法,所以全部场景一开始就列出
      (菜单按「通用 / 仅检测 / 仅某方法」分组,见 hlThemeKinds)。选了某个场景后,不能用于它的方法在 ③ 里禁用;
      它在当前页签没有任何可用方法时(如「仅检测」的场景在缓解页签),③ 顶部给出提示。 */
-  const pageMethods = HL_PAGE_METHOD_GROUPS[page.id].flatMap((group) => group.keys).filter((key) => !HL_HIDDEN_METHODS.has(key));
   const themes = source.themes.filter((theme) => [...theme.available.detection, ...theme.available.mitigation].length > 0);
   const methods = source[page.methodsKey];
   /* 提示词对当前页签不可用时回退到第一个可用项;方法须由用户显式选择,不自动回退。 */
@@ -649,11 +653,8 @@ function hlToggleMethodDrawer(key) {
 }
 
 function hlRenderSide(d) {
-  /* 当前问题(或点选的回答)在本页签没有任何可演示的方法时,顶部提示换一个问题 */
-  const availability = (hlState.data?.themes.find((item) => item.id === d.availabilityTheme?.id)) ?? null;
-  const pageMethods = HL_PAGE_METHOD_GROUPS[d.page.id].flatMap((group) => group.keys).filter((key) => !HL_HIDDEN_METHODS.has(key));
-  hlRefs.sideNote.hidden = !availability || availability.available[d.page.group].some((key) => pageMethods.includes(key));
-  hlRefs.sideNote.textContent = tf("preset.side.no_method", { group: t(`preset.side.group.${d.page.group}`) });
+  // 从实际可选的按钮收集方法，提示与菜单共用同一套可用性判断。
+  const availableMethods = [];
   /* 教材链接不放在方法列表里:常驻的链接元素由 hlRenderPrinciple 挂到结果的「方法原理」标题行。 */
   let total = 0;
   for (const cat of hlRefs.cats) {
@@ -681,6 +682,7 @@ function hlRenderSide(d) {
         const available = Boolean(d.availabilityTheme?.available[item.group].includes(entry.key));
         const btn = hlEl("button", item.id === hlState.pageId && entry.key === hlState.methodKey ? "hl-option active" : "hl-option", hlDisplayName(entry));
         btn.type = "button";
+        if (available) availableMethods.push({ page: item, method: entry });
         btn.disabled = !available;
         btn.title = available ? entry.tag : t("preset.method.unavailable");
         btn.addEventListener("click", () => {
@@ -696,6 +698,19 @@ function hlRenderSide(d) {
       body.append(wrap);
     }
   }
+  const { sideNote } = hlRefs;
+  sideNote.hidden = !d.availabilityTheme || availableMethods.some(({ page }) => page.id === d.page.id);
+  if (!sideNote.hidden) {
+    if (availableMethods.length === 1) {
+      const { page, method } = availableMethods[0];
+      sideNote.textContent = tf("preset.side.switch_method", { page: pageNav(page), method: hlMethodName(method.key) });
+    } else if (availableMethods.length) {
+      const pages = [...new Set(availableMethods.map(({ page }) => pageNav(page)))];
+      sideNote.textContent = tf("preset.side.switch_page", { pages: pages.join(" / ") });
+    } else {
+      sideNote.textContent = t("preset.side.no_method");
+    }
+  }
   hlRefs.methodTotal.textContent = String(total);
   hlPositionMethodDrawer();
 
@@ -708,7 +723,7 @@ function hlRenderSide(d) {
     ? t("preset.hint.no_target")
     : d.needsSamples && !d.sampled
       ? t("preset.hint.need_sampling")
-      : hlState.targetId && hlState.methodKey && !d.method
+      : hlState.targetId && hlState.methodKey && !d.method && sideNote.hidden
         ? t("preset.hint.method_unavailable")
         : hlState.targetId
           ? tf("preset.hint.picked", { n: d.targetIndex })
