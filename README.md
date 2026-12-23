@@ -1,5 +1,7 @@
 # HalluLLM：幻觉检测与缓解工具包
 
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-167E82)](LICENSE)
+
 [English Version](README.en.md)
 
 `HalluLLM` 是开源教材《可信大模型 · 模型篇》第六章 幻觉缓解章节的配套工具包，涵盖幻觉检测和幻觉缓解的多种方法，工具包内的方法将持续更新。
@@ -182,4 +184,6 @@ python web_demo/server.py
 | `tests/` | 检测、缓解及 Web demo 测试 |
 | `web_demo/` | 独立 Web 演示服务和前端 |
 
+## 许可协议
 
+本项目代码采用 [Apache License 2.0](LICENSE) 协议，另有声明的部分除外。第三方代码、模型和数据集遵循各自的许可协议。详见 [NOTICE](NOTICE)。

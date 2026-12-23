@@ -1,5 +1,7 @@
 # HalluLLM: Hallucination Detection and Mitigation Toolkit
 
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-167E82)](LICENSE)
+
 [中文版](README.md)
 
 `HalluLLM` is the companion toolkit for Chapter 6, Hallucination Mitigation, of the open-source textbook *Trustworthy LLM*. It covers a growing set of hallucination detection and mitigation methods. The toolkit offers two ways to use them:
@@ -175,3 +177,7 @@ The toolkit covers the following detection and mitigation methods. See the linke
 | `configs/`, `docs/` | Configuration and detailed documentation |
 | `tests/` | Detection, mitigation, and web demo tests |
 | `web_demo/` | Standalone web server and frontend |
+
+## License
+
+Unless otherwise noted, the code is distributed under the [Apache License 2.0](LICENSE). Third-party code, models and datasets retain their own licenses. See [NOTICE](NOTICE).
