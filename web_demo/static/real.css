@@ -193,7 +193,7 @@
 .rd-method-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rd-method-trigger svg { width: 14px; height: 14px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.6; transition: transform 0.15s; }
 .rd-method-trigger[aria-expanded="true"] svg { transform: rotate(180deg); }
-.rd-method-drawer { position: fixed; z-index: 60; overflow-y: auto; overscroll-behavior: contain; display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; box-shadow: 0 14px 34px rgba(20, 42, 36, 0.16); }
+.rd-method-drawer { position: fixed; z-index: 60; overflow-y: auto; overscroll-behavior-x: contain; display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; box-shadow: 0 14px 34px rgba(20, 42, 36, 0.16); }
 .rd-method-drawer[hidden] { display: none; }
 .tab-no { font-family: "SFMono-Regular", ui-monospace, monospace; font-size: 10.5px; color: #97a39b; }
 /* 小分类标题弱于大类标题：更小一号，颜色退一层 */
