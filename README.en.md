@@ -4,7 +4,7 @@
 
 [中文版](README.md)
 
-`HalluLLM` is the companion toolkit for Chapter 6, Hallucination Mitigation, of the open-source textbook *Trustworthy LLM*. It covers a growing set of hallucination detection and mitigation methods. The toolkit offers two ways to use them:
+`HalluLLM` is the companion toolkit for Chapter 6, Hallucination Detection and Mitigation, of the open-source textbook *Trustworthy LLM*. It covers a growing set of hallucination detection and mitigation methods. The toolkit offers two ways to use them:
 
 - **Code interface:** Run detection and mitigation methods from the command line or a Python package and save result reports. This is useful for experiment scripts and processing sets of questions.
 - **Web demo:** Switch between preset replay and live-model modes in a browser, select methods suited to interactive demonstrations, adjust parameters, and inspect answers and results. This is useful for examining detection signals and intervention steps in specific cases.
