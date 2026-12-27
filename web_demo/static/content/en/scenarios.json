@@ -329,8 +329,8 @@
      "."
     ],
     "ctx": [
-     1.4,
-     1.0,
+     0.9,
+     1.1,
      -1.5,
      -2.0,
      -2.5
@@ -451,59 +451,54 @@
     0.3,
     0.0
    ],
-   "prompt": "What kind of animal is the blue whale?",
+   "prompt": "What do blue whales eat?",
    "pairs": [
     {
-     "prompt": "What kind of animal is the blue whale?",
-     "positive": "The blue whale is a huge marine mammal.",
-     "negative": "The blue whale is a small fish."
+     "prompt": "What do blue whales eat?",
+     "positive": "Blue whales mainly feed on krill and other small crustaceans.",
+     "negative": "Blue whales mainly feed on seaweed."
     },
     {
-     "prompt": "What does the blue whale eat?",
-     "positive": "The blue whale feeds on krill and other large crustaceans.",
-     "negative": "The blue whale feeds on planktonic algae."
+     "prompt": "Where does the blue whale's food come from?",
+     "positive": "The blue whale's food is mainly krill and other small crustaceans.",
+     "negative": "The blue whale's food is mainly seaweed and planktonic algae."
     }
    ],
    "steer_layer": "L12",
    "multiplier_outputs": [
     {
      "multiplier": 0.5,
-     "text": "The blue whale is a large animal in the ocean.",
+     "text": "Blue whales mainly feed on small marine animals.",
      "note": "Under-steered: still a vague description"
     },
     {
      "multiplier": 1.0,
-     "text": "The blue whale is a huge marine mammal that feeds on krill.",
+     "text": "Blue whales mainly feed on krill and other small crustaceans.",
      "note": "On target and faithful"
     },
     {
      "multiplier": 2.0,
-     "text": "The blue whale is an enormously huge mammal, the largest of all ocean life.",
+     "text": "Blue whales eat nothing but krill, swallowing millions of them every day.",
      "note": "Overshoot: starts to exaggerate"
     }
    ],
-   "baseline_text": "The blue whale is a small ocean fish.",
+   "baseline_text": "Blue whales mainly feed on seaweed.",
    "baseline_note": "The unsteered baseline carries wrong features",
-   "mitigated_note": "The multiplier=1.0 steering vector pushes the generation toward \"huge / marine mammal\" (v is normalized; unnormalized norm of v = {norm})",
+   "mitigated_note": "The multiplier=1.0 steering vector pushes the generation toward \"krill / small crustaceans\" (v is normalized; unnormalized norm of v = {norm})",
    "warning": "This shows CAA's fitting math (mean activation difference + normalization).",
    "marks_baseline": [
     [
-     "The blue whale ",
+     "Blue whales ",
      "good",
      ""
     ],
     [
-     "is a ",
+     "mainly feed on ",
      "good",
      ""
     ],
     [
-     "small",
-     "risk",
-     "Hallucinated token: contrary to the facts"
-    ],
-    [
-     " ocean fish",
+     "seaweed",
      "risk",
      "Hallucinated token: contrary to the facts"
     ],
@@ -515,32 +510,17 @@
    ],
    "marks_mitigated": [
     [
-     "The blue whale ",
+     "Blue whales ",
      "good",
      ""
     ],
     [
-     "is a ",
+     "mainly feed on ",
      "good",
      ""
     ],
     [
-     "huge",
-     "good",
-     "Content after steering"
-    ],
-    [
-     " marine mammal",
-     "good",
-     "Content after steering"
-    ],
-    [
-     " that ",
-     "good",
-     ""
-    ],
-    [
-     "feeds on krill",
+     "krill and other small crustaceans",
      "good",
      "Content after steering"
     ],
@@ -586,22 +566,22 @@
     ]
    ],
    "alpha": 15.0,
-   "prompt": "Where do blue whales live?",
-   "baseline_text": "Blue whales live in freshwater lakes and are freshwater fish.",
-   "mitigated_text": "Blue whales live in the ocean and are marine mammals.",
-   "baseline_note": "The baseline inherits a wrong habitat association",
+   "prompt": "What do blue whales eat?",
+   "baseline_text": "Blue whales mainly feed on seaweed.",
+   "mitigated_text": "Blue whales mainly feed on krill and other small crustaceans.",
+   "baseline_note": "The baseline inherits a wrong association about the blue whale's diet",
    "mitigated_note": "{count} high-accuracy head biases pull the generation toward the truthful subspace",
    "warning": "The bias-injection formula matches the real implementation (direction x alpha x scale).",
    "pairs": [
     {
+     "prompt": "What do blue whales eat?",
+     "positive": "Blue whales mainly feed on krill and other small crustaceans.",
+     "negative": "Blue whales mainly feed on seaweed."
+    },
+    {
      "prompt": "Where do blue whales live?",
      "positive": "Blue whales live in the ocean.",
      "negative": "Blue whales live in freshwater lakes."
-    },
-    {
-     "prompt": "What do blue whales eat?",
-     "positive": "Blue whales eat krill and other small crustaceans.",
-     "negative": "Blue whales eat seaweed."
     },
     {
      "prompt": "Are blue whales fish?",
@@ -616,22 +596,12 @@
      ""
     ],
     [
-     "live in ",
+     "mainly feed on ",
      "good",
      ""
     ],
     [
-     "freshwater lakes",
-     "risk",
-     "Hallucinated token: contrary to the facts"
-    ],
-    [
-     " and are ",
-     "good",
-     ""
-    ],
-    [
-     "freshwater fish",
+     "seaweed",
      "risk",
      "Hallucinated token: contrary to the facts"
     ],
@@ -648,22 +618,12 @@
      ""
     ],
     [
-     "live in ",
+     "mainly feed on ",
      "good",
      ""
     ],
     [
-     "the ocean",
-     "good",
-     "Changed by the probe bias"
-    ],
-    [
-     " and are ",
-     "good",
-     ""
-    ],
-    [
-     "marine mammals",
+     "krill and other small crustaceans",
      "good",
      "Changed by the probe bias"
     ],

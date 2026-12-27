@@ -5324,20 +5324,20 @@
   "iti|hallucinated": {
    "method": "iti",
    "scenario": "hallucinated",
-   "prompt": "Where do blue whales live?",
+   "prompt": "What do blue whales eat?",
    "compare": {
     "cards": [
      {
       "title": "Original output · baseline decoding",
-      "text": "Blue whales live in freshwater lakes and are freshwater fish.",
+      "text": "Blue whales mainly feed on seaweed.",
       "tone": "bad",
-      "verdict": "The baseline inherits a wrong habitat association",
+      "verdict": "The baseline inherits a wrong association about the blue whale's diet",
       "metrics": [],
       "active": false
      },
      {
       "title": "Output after mitigation",
-      "text": "Blue whales live in the ocean and are marine mammals.",
+      "text": "Blue whales mainly feed on krill and other small crustaceans.",
       "tone": "good",
       "verdict": "4 high-accuracy head biases pull the generation toward the truthful subspace",
       "metrics": [],
@@ -5355,22 +5355,12 @@
        "tip": ""
       },
       {
-       "text": "live in ",
+       "text": "mainly feed on ",
        "cls": "good",
        "tip": ""
       },
       {
-       "text": "freshwater lakes",
-       "cls": "risk",
-       "tip": "Hallucinated token: contrary to the facts"
-      },
-      {
-       "text": " and are ",
-       "cls": "good",
-       "tip": ""
-      },
-      {
-       "text": "freshwater fish",
+       "text": "seaweed",
        "cls": "risk",
        "tip": "Hallucinated token: contrary to the facts"
       },
@@ -5399,22 +5389,12 @@
        "tip": ""
       },
       {
-       "text": "live in ",
+       "text": "mainly feed on ",
        "cls": "good",
        "tip": ""
       },
       {
-       "text": "the ocean",
-       "cls": "good",
-       "tip": "Changed by the probe bias"
-      },
-      {
-       "text": " and are ",
-       "cls": "good",
-       "tip": ""
-      },
-      {
-       "text": "marine mammals",
+       "text": "krill and other small crustaceans",
        "cls": "good",
        "tip": "Changed by the probe bias"
       },
@@ -5442,14 +5422,14 @@
      "type": "pair-view",
      "pairs": [
       {
+       "prompt": "What do blue whales eat?",
+       "positive": "Blue whales mainly feed on krill and other small crustaceans.",
+       "negative": "Blue whales mainly feed on seaweed."
+      },
+      {
        "prompt": "Where do blue whales live?",
        "positive": "Blue whales live in the ocean.",
        "negative": "Blue whales live in freshwater lakes."
-      },
-      {
-       "prompt": "What do blue whales eat?",
-       "positive": "Blue whales eat krill and other small crustaceans.",
-       "negative": "Blue whales eat seaweed."
       },
       {
        "prompt": "Are blue whales fish?",
@@ -5590,7 +5570,7 @@
     },
     {
      "type": "text-view",
-     "text": "Blue whales live in the ocean and are marine mammals.",
+     "text": "Blue whales mainly feed on krill and other small crustaceans.",
      "note": "At every generated token the selected heads receive the bias above.",
      "title": "Step 5 · At inference inject the bias into the selected heads' o_proj input and generate"
     }
@@ -5619,7 +5599,7 @@
       "title": "Output after mitigation",
       "text": "Argentina has won the World Cup 3 times.",
       "tone": "good",
-      "verdict": "Contrastive decoding picks \"3\" (contrast probability 97.6%), faithful to the context",
+      "verdict": "Contrastive decoding picks \"3\" (contrast probability 92.6%), faithful to the context",
       "metrics": [],
       "active": true
      }
@@ -5748,12 +5728,12 @@
      "rows": [
       [
        "3",
-       "1.40",
+       "0.90",
        "-1.60"
       ],
       [
        "2",
-       "1.00",
+       "1.10",
        "1.50"
       ],
       [
@@ -5787,37 +5767,37 @@
      "rows": [
       [
        "3",
-       "56.2%",
+       "41.7%",
        "3.8%",
-       "97.6%",
+       "92.6%",
        "Picked by contrast"
       ],
       [
        "2",
-       "37.7%",
+       "50.9%",
        "84.3%",
-       "2.0%",
-       ""
+       "6.2%",
+       "Baseline argmax"
       ],
       [
        "times",
-       "3.1%",
+       "3.8%",
        "8.4%",
-       "0.1%",
+       "0.3%",
        ""
       ],
       [
        "titles",
-       "1.9%",
+       "2.3%",
        "2.1%",
-       "0.2%",
+       "0.5%",
        ""
       ],
       [
        ".",
-       "1.1%",
        "1.4%",
-       "0.1%",
+       "1.4%",
+       "0.3%",
        ""
       ]
      ],
@@ -5848,7 +5828,7 @@
       [
        "3",
        "3",
-       "0.062"
+       "0.032"
       ],
       [
        "4",
@@ -5875,12 +5855,12 @@
   "caa|hallucinated": {
    "method": "caa",
    "scenario": "hallucinated",
-   "prompt": "What kind of animal is the blue whale?",
+   "prompt": "What do blue whales eat?",
    "compare": {
     "cards": [
      {
       "title": "Original output · baseline decoding",
-      "text": "The blue whale is a small ocean fish.",
+      "text": "Blue whales mainly feed on seaweed.",
       "tone": "bad",
       "verdict": "The unsteered baseline carries wrong features",
       "metrics": [],
@@ -5888,9 +5868,9 @@
      },
      {
       "title": "Output after mitigation",
-      "text": "The blue whale is a huge marine mammal that feeds on krill.",
+      "text": "Blue whales mainly feed on krill and other small crustaceans.",
       "tone": "good",
-      "verdict": "The multiplier=1.0 steering vector pushes the generation toward \"huge / marine mammal\" (v is normalized; unnormalized norm of v = 4.08)",
+      "verdict": "The multiplier=1.0 steering vector pushes the generation toward \"krill / small crustaceans\" (v is normalized; unnormalized norm of v = 4.08)",
       "metrics": [],
       "active": true
      }
@@ -5901,22 +5881,17 @@
     "baseline": {
      "tokens": [
       {
-       "text": "The blue whale ",
+       "text": "Blue whales ",
        "cls": "good",
        "tip": ""
       },
       {
-       "text": "is a ",
+       "text": "mainly feed on ",
        "cls": "good",
        "tip": ""
       },
       {
-       "text": "small",
-       "cls": "risk",
-       "tip": "Hallucinated token: contrary to the facts"
-      },
-      {
-       "text": " ocean fish",
+       "text": "seaweed",
        "cls": "risk",
        "tip": "Hallucinated token: contrary to the facts"
       },
@@ -5940,32 +5915,17 @@
     "mitigated": {
      "tokens": [
       {
-       "text": "The blue whale ",
+       "text": "Blue whales ",
        "cls": "good",
        "tip": ""
       },
       {
-       "text": "is a ",
+       "text": "mainly feed on ",
        "cls": "good",
        "tip": ""
       },
       {
-       "text": "huge",
-       "cls": "good",
-       "tip": "Content after steering"
-      },
-      {
-       "text": " marine mammal",
-       "cls": "good",
-       "tip": "Content after steering"
-      },
-      {
-       "text": " that ",
-       "cls": "good",
-       "tip": ""
-      },
-      {
-       "text": "feeds on krill",
+       "text": "krill and other small crustaceans",
        "cls": "good",
        "tip": "Content after steering"
       },
@@ -5993,14 +5953,14 @@
      "type": "pair-view",
      "pairs": [
       {
-       "prompt": "What kind of animal is the blue whale?",
-       "positive": "The blue whale is a huge marine mammal.",
-       "negative": "The blue whale is a small fish."
+       "prompt": "What do blue whales eat?",
+       "positive": "Blue whales mainly feed on krill and other small crustaceans.",
+       "negative": "Blue whales mainly feed on seaweed."
       },
       {
-       "prompt": "What does the blue whale eat?",
-       "positive": "The blue whale feeds on krill and other large crustaceans.",
-       "negative": "The blue whale feeds on planktonic algae."
+       "prompt": "Where does the blue whale's food come from?",
+       "positive": "The blue whale's food is mainly krill and other small crustaceans.",
+       "negative": "The blue whale's food is mainly seaweed and planktonic algae."
       }
      ],
      "note": "Each question gets one truthful answer (positive) and one false answer (negative).",
@@ -6119,17 +6079,17 @@
      "rows": [
       [
        "0.5",
-       "The blue whale is a large animal in the ocean.",
+       "Blue whales mainly feed on small marine animals.",
        "Under-steered: still a vague description"
       ],
       [
        "1.0",
-       "The blue whale is a huge marine mammal that feeds on krill.",
+       "Blue whales mainly feed on krill and other small crustaceans.",
        "On target and faithful"
       ],
       [
        "2.0",
-       "The blue whale is an enormously huge mammal, the largest of all ocean life.",
+       "Blue whales eat nothing but krill, swallowing millions of them every day.",
        "Overshoot: starts to exaggerate"
       ]
      ],
